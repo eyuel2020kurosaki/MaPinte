@@ -1,0 +1,257 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute, RouterLink } from 'vue-router'
+import Loader from '@/components/Loader.vue'
+import ErrorBanner from '@/components/ErrorBanner.vue'
+import { getBreweryById } from '@/services/breweryService.js'
+
+// Lit l'identifiant de la brasserie dans l'URL (/brewery/:id)
+const route = useRoute()
+
+const brewery = ref(null)
+const isLoading = ref(false)
+const error = ref(null)
+// false si la brasserie n'existe pas (inutile de réessayer)
+const canRetry = ref(true)
+
+// Charge la brasserie correspondant à route.params.id
+async function loadBrewery() {
+  isLoading.value = true
+  error.value = null
+  canRetry.value = true
+  brewery.value = null
+  try {
+    brewery.value = await getBreweryById(route.params.id)
+    document.title = `${brewery.value.name} · MaPinte`
+  } catch (err) {
+    canRetry.value = err.response?.status !== 404
+    error.value =
+      err.response?.status === 404
+        ? 'Cette brasserie est introuvable.'
+        : 'Impossible de charger la brasserie. Vérifiez votre connexion.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// Recharge si l'id change (ex. passage d'une fiche à une autre) ; immediate = au premier affichage
+watch(() => route.params.id, loadBrewery, { immediate: true })
+
+// Adresse complète sur une ligne, en ignorant les champs vides
+const fullAddress = computed(() => {
+  const b = brewery.value
+  if (!b) return ''
+  const street = b.address_1 || b.street
+  const city = [b.postal_code, b.city].filter(Boolean).join(' ')
+  return [street, city, b.state_province, b.country].filter(Boolean).join(', ')
+})
+
+// Lien Google Maps : coordonnées GPS si disponibles, sinon recherche par nom + adresse
+const mapsUrl = computed(() => {
+  const b = brewery.value
+  if (!b) return ''
+  const query =
+    b.latitude && b.longitude ? `${b.latitude},${b.longitude}` : `${b.name} ${fullAddress.value}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+})
+
+// Site web sans « https:// » pour l'affichage
+const websiteLabel = computed(() =>
+  brewery.value?.website_url ? brewery.value.website_url.replace(/^https?:\/\/(www\.)?/, '') : '',
+)
+</script>
+
+<template>
+  <main class="detail">
+    <RouterLink to="/" class="detail__back">← Retour au catalogue</RouterLink>
+
+    <Loader v-if="isLoading" message="Chargement de la brasserie…" />
+    <ErrorBanner v-else-if="error" :message="error" :retryable="canRetry" @retry="loadBrewery" />
+
+    <article v-else-if="brewery" class="detail__card">
+      <!-- Colonne gauche : informations -->
+      <section class="detail__info">
+        <span class="detail__type">{{ brewery.brewery_type }}</span>
+        <h1 class="detail__name">{{ brewery.name }}</h1>
+
+        <dl class="detail__list">
+          <div v-if="fullAddress" class="detail__row">
+            <dt>Adresse</dt>
+            <dd>{{ fullAddress }}</dd>
+          </div>
+          <div v-if="brewery.phone" class="detail__row">
+            <dt>Téléphone</dt>
+            <dd>
+              <a :href="`tel:${brewery.phone}`">{{ brewery.phone }}</a>
+            </dd>
+          </div>
+          <div v-if="brewery.website_url" class="detail__row">
+            <dt>Site web</dt>
+            <dd>
+              <a :href="brewery.website_url" target="_blank" rel="noopener noreferrer">
+                {{ websiteLabel }}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Colonne droite : lien Google Maps -->
+      <aside class="detail__map">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <p>
+          {{ brewery.city }}<template v-if="brewery.country">, {{ brewery.country }}</template>
+        </p>
+        <a :href="mapsUrl" target="_blank" rel="noopener noreferrer" class="detail__map-btn">
+          Voir sur Google Maps
+        </a>
+      </aside>
+    </article>
+  </main>
+</template>
+
+<style scoped>
+.detail {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.detail__back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail__back:hover {
+  text-decoration: underline;
+}
+
+/* Desktop : deux colonnes (informations à gauche, carte à droite) */
+.detail__card {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.detail__info,
+.detail__map {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* Étiquette du type (sera remplacée par CategoryBadge.vue, tâche #19) */
+.detail__type {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eef2f7;
+  color: #0f172a;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.detail__name {
+  margin: 12px 0 20px;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.detail__list {
+  margin: 0;
+}
+
+.detail__row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.detail__row dt {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.detail__row dd {
+  margin: 0;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.detail__row a {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.detail__map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  background: #f8fafc;
+}
+
+.detail__map svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 1.5;
+}
+
+.detail__map p {
+  margin: 0;
+  color: #475569;
+}
+
+.detail__map-btn {
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.detail__map-btn:hover {
+  background: #1e293b;
+}
+
+.detail__back:focus-visible,
+.detail__row a:focus-visible,
+.detail__map-btn:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* Mobile : colonnes empilées */
+@media (max-width: 768px) {
+  .detail__card {
+    grid-template-columns: 1fr;
+  }
+
+  .detail__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+</style>
