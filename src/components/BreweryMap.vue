@@ -1,0 +1,161 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+
+// Avec Vite, les images de l'icône par défaut de Leaflet ne sont pas trouvées :
+// on les importe explicitement pour que les marqueurs s'affichent.
+import markerIcon from 'leaflet/dist/images/marker-icon.png'
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
+import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+
+const props = defineProps({
+  // Brasseries à afficher (format Open Brewery DB : latitude / longitude en string)
+  breweries: {
+    type: Array,
+    default: () => [],
+  },
+  // Position de l'utilisateur { lat, lng } (cf. useGeolocation), ou null
+  userLocation: {
+    type: Object,
+    default: null,
+  },
+})
+
+// Centre par défaut (Suisse) tant qu'aucune brasserie / position n'est connue
+const DEFAULT_CENTER = [46.8, 8.2]
+const DEFAULT_ZOOM = 7
+
+const breweryIcon = L.icon({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
+  shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+})
+
+const mapContainer = ref(null)
+let map = null
+let breweriesLayer = null
+let userMarker = null
+
+// Échappe le texte venant de l'API avant de l'injecter dans le HTML du popup
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+function popupContent(brewery) {
+  const location = [brewery.city, brewery.country].filter(Boolean).map(escapeHtml).join(', ')
+  return `<strong>${escapeHtml(brewery.name)}</strong>${location ? `<br>${location}` : ''}`
+}
+
+// Retourne [lat, lng] ou null si la brasserie n'a pas de coordonnées valides
+function getLatLng(brewery) {
+  if (brewery.latitude == null || brewery.longitude == null) return null
+  const lat = Number(brewery.latitude)
+  const lng = Number(brewery.longitude)
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null
+}
+
+// Recrée les marqueurs + popups à partir de la liste de brasseries
+function updateBreweryMarkers() {
+  if (!map) return
+  breweriesLayer.clearLayers()
+
+  const points = []
+  for (const brewery of props.breweries) {
+    const latLng = getLatLng(brewery)
+    if (!latLng) continue
+    L.marker(latLng, { icon: breweryIcon, title: brewery.name })
+      .bindPopup(popupContent(brewery))
+      .addTo(breweriesLayer)
+    points.push(latLng)
+  }
+
+  if (props.userLocation) points.push([props.userLocation.lat, props.userLocation.lng])
+
+  if (points.length > 0) {
+    map.fitBounds(points, { padding: [32, 32], maxZoom: 14 })
+  }
+}
+
+// Affiche / déplace / retire le marqueur bleu de l'utilisateur
+function updateUserMarker() {
+  if (!map) return
+  const location = props.userLocation
+
+  if (!location) {
+    userMarker?.remove()
+    userMarker = null
+    return
+  }
+
+  const latLng = [location.lat, location.lng]
+  if (userMarker) {
+    userMarker.setLatLng(latLng)
+  } else {
+    userMarker = L.circleMarker(latLng, {
+      radius: 9,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#2563eb',
+      fillOpacity: 1,
+    })
+      .bindPopup('Vous êtes ici')
+      .addTo(map)
+  }
+}
+
+onMounted(() => {
+  map = L.map(mapContainer.value, { zoomControl: true }).setView(DEFAULT_CENTER, DEFAULT_ZOOM)
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map)
+
+  breweriesLayer = L.layerGroup().addTo(map)
+
+  updateUserMarker()
+  updateBreweryMarkers()
+})
+
+onBeforeUnmount(() => {
+  map?.remove()
+  map = null
+})
+
+// Rafraîchit les marqueurs quand la liste de brasseries change (recherche, pagination…)
+watch(() => props.breweries, updateBreweryMarkers, { deep: true })
+
+watch(
+  () => props.userLocation,
+  () => {
+    updateUserMarker()
+    updateBreweryMarkers()
+  },
+  { deep: true },
+)
+</script>
+
+<template>
+  <div ref="mapContainer" class="brewery-map" role="region" aria-label="Carte des brasseries"></div>
+</template>
+
+<style scoped>
+.brewery-map {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+</style>
