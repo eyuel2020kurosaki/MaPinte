@@ -16,17 +16,19 @@ des sprints dans iceScrum (projet `MAPINTE`).
 
 ## Ce qui fonctionne (branche `dev`)
 
-| Fonction                                               | Fichiers                                             | Story  |
-| ------------------------------------------------------ | ---------------------------------------------------- | ------ |
-| Catalogue de 12 brasseries en cartes + compteur        | `HomeView.vue`, `BreweryList.vue`, `BreweryCard.vue` | US-1.1 |
-| Recherche par mot-clé (debounce 350 ms) + état vide    | `SearchBar.vue`, `HomeView.vue`                      | US-1.2 |
-| Indicateur de chargement, message d'erreur + Réessayer | `Loader.vue`, `ErrorBanner.vue`                      | US-1.3 |
-| Barre de navigation et pied de page                    | `Navbar.vue`, `Footer.vue`, `App.vue`                | US-1.1 |
-| Page « À propos »                                      | `AboutView.vue`, route `/about`                      | US-2.1 |
+| Fonction                                               | Fichiers                                                        | Story  |
+| ------------------------------------------------------ | --------------------------------------------------------------- | ------ |
+| Catalogue de 12 brasseries en cartes + compteur        | `HomeView.vue`, `BreweryList.vue`, `BreweryCard.vue`            | US-1.1 |
+| Recherche par mot-clé (debounce 350 ms) + état vide    | `SearchBar.vue`, `HomeView.vue`, `breweryService.js`            | US-1.2 |
+| Chargement, erreur + Réessayer, pagination             | `Loader.vue`, `ErrorBanner.vue`, `Pagination.vue`               | US-1.3 |
+| Barre de navigation et pied de page                    | `Navbar.vue`, `Footer.vue`, `App.vue`                           | US-1.1 |
+| Routage SPA (`/`, `/brewery/:id`, `/about`, 404)       | `router/index.js`, `AboutView.vue`, `NotFoundView.vue`          | US-2.1 |
+| Fiche détaillée d'une brasserie + badge réutilisable   | `BreweryDetailView.vue`, `CategoryBadge.vue`, `breweryService`  | US-2.2 |
+| Carte interactive Leaflet + géolocalisation & distance | `BreweryMap.vue`, `useGeolocation.js`, `HomeView.vue`           | US-2.3 |
 
-À venir : pagination (US-1.3), fiche détaillée, page 404, carte Leaflet et géolocalisation (Sprint 3),
-favoris et filtres avec Pinia (Sprint 4). Le détail des tâches du Sprint 3 est dans
-[`docs/SPRINT-3.md`](docs/SPRINT-3.md).
+À venir (Sprint 4) : store Pinia (`useBreweryStore.js`), filtres (type, pays, ville), tri (nom A-Z, Z-A, distance), favoris persistés en `localStorage` et expérience mobile complète.
+
+Les protocoles et résultats de tests d'acceptation sont documentés dans [`docs/TESTS-SPRINT-2.md`](docs/TESTS-SPRINT-2.md) et [`docs/TESTS-SPRINT-3.md`](docs/TESTS-SPRINT-3.md).
 
 ## Installation et lancement
 
@@ -69,35 +71,47 @@ Puis ouvrir http://localhost:5173.
 
 ```
 src/
-├── App.vue                  # Navbar + RouterView + Footer, styles globaux du body
-├── main.js                  # Création de l'app, Pinia, Router
-├── router/index.js          # Routes : / (home), /about
+├── App.vue                    # Navbar + RouterView + Footer, styles globaux du body
+├── main.js                    # Création de l'app, Pinia, Router
+├── router/index.js            # Routes : / (home), /brewery/:id, /about, 404 (catch-all)
 ├── services/
-│   ├── api.js               # Instance Axios, baseURL https://api.openbrewerydb.org/v1/breweries
-│   └── breweryService.js    # getBreweries(params), searchBreweries(query, params)
+│   ├── api.js                 # Instance Axios, baseURL https://api.openbrewerydb.org/v1/breweries
+│   └── breweryService.js      # getBreweries(params), searchBreweries(query, params), getBreweryById(id)
+├── composables/
+│   └── useGeolocation.js      # GPS navigateur + calcul distance Haversine en km
+├── utils/
+│   └── breweryTypes.js        # Libellés et tons de couleur des badges de brasseries
 ├── views/
-│   ├── HomeView.vue         # Catalogue : recherche, chargement, erreur, état vide, liste
-│   └── AboutView.vue        # Page « À propos »
+│   ├── HomeView.vue           # Catalogue : recherche, chargement, erreur, liste, carte, pagination
+│   ├── BreweryDetailView.vue  # Fiche détaillée d'une brasserie + lien Google Maps
+│   ├── AboutView.vue          # Page « À propos »
+│   └── NotFoundView.vue       # Page 404 avec retour au catalogue
 ├── components/
-│   ├── Navbar.vue           # Liens Catalogue / À propos (classe is-active)
+│   ├── Navbar.vue             # Liens Catalogue / À propos (classe is-active)
 │   ├── Footer.vue
-│   ├── SearchBar.vue        # v-model + événement search (debounce 350 ms)
-│   ├── BreweryList.vue      # Grille 2 colonnes (1 sur mobile) de BreweryCard
-│   ├── BreweryCard.vue      # Une brasserie : badge, nom, lieu, adresse, bouton VOIR
+│   ├── SearchBar.vue          # v-model + événement search (debounce 350 ms)
+│   ├── BreweryList.vue        # Grille 2 colonnes (1 sur mobile) de BreweryCard
+│   ├── BreweryCard.vue        # Une brasserie : badge, distance, nom, lieu, adresse, bouton VOIR
+│   ├── BreweryMap.vue         # Carte Leaflet (OpenStreetMap, marqueurs, popups, position GPS)
+│   ├── CategoryBadge.vue      # Badge de catégorie réutilisable (micro, brewpub, regional…)
+│   ├── Pagination.vue         # Boutons Précédent / Suivant + numéro de page
 │   ├── Loader.vue
 │   └── ErrorBanner.vue
-└── stores/counter.js        # Exemple du template Vue, sera remplacé par le store du Sprint 4
+└── stores/counter.js          # Exemple du template Vue, sera remplacé par le store du Sprint 4
 ```
 
 ## Composants réutilisables
 
-| Composant     | Props                                                          | Événements      |
-| ------------- | -------------------------------------------------------------- | --------------- |
-| `BreweryCard` | `brewery` (Object, requis), `distance` (Number, km, optionnel) | —               |
-| `BreweryList` | `breweries` (Array, requis)                                    | —               |
-| `SearchBar`   | `v-model` (String)                                             | `search(query)` |
-| `Loader`      | `message` (String)                                             | —               |
-| `ErrorBanner` | `message` (String), `retryable` (Boolean, `true`)              | `retry`         |
+| Composant       | Props                                                           | Événements            |
+| --------------- | --------------------------------------------------------------- | --------------------- |
+| `BreweryCard`   | `brewery` (Object, requis), `distance` (Number, km, optionnel)  | —                     |
+| `BreweryList`   | `breweries` (Array, requis), `userLocation` (Object, optionnel) | —                     |
+| `BreweryMap`    | `breweries` (Array), `userLocation` (Object, optionnel)         | —                     |
+| `CategoryBadge` | `type` (String)                                                 | —                     |
+| `SearchBar`     | `v-model` (String)                                              | `search(query)`       |
+| `Pagination`    | `currentPage` (Number, requis), `hasNextPage` (Boolean)         | `change-page(page)`   |
+| `Loader`        | `message` (String)                                              | —                     |
+| `ErrorBanner`   | `message` (String), `retryable` (Boolean, `true`)               | `retry`               |
 
 Exemple :
 

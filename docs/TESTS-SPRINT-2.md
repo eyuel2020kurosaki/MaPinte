@@ -1,6 +1,6 @@
-# Documentation des tests — Sprint 1 (US-1.1, US-1.2, US-1.3)
+# Documentation des tests — Sprint 2 (US-1.1, US-1.2, US-1.3)
 
-Ce document récapitule la procédure suivie pour valider les critères d'acceptation du **Sprint 1** sur la branche `dev` de **MaPinte**.
+Ce document récapitule la procédure suivie pour valider les critères d'acceptation du **Sprint 2** sur la branche `dev` de **MaPinte**.
 
 ---
 
