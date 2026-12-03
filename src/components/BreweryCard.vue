@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue'
+import CategoryBadge from '@/components/CategoryBadge.vue'
+import { badgeToneOf } from '@/utils/breweryTypes.js'
 
 const props = defineProps({
   // Objet brasserie tel que renvoyé par l'API Open Brewery DB
@@ -14,21 +16,8 @@ const props = defineProps({
   },
 })
 
-// Famille de couleur du badge selon le type de brasserie
-const BADGE_TONES = {
-  micro: 'amber',
-  nano: 'amber',
-  brewpub: 'blue',
-  bar: 'blue',
-  taproom: 'blue',
-  beergarden: 'blue',
-  regional: 'indigo',
-  large: 'indigo',
-  closed: 'grey',
-}
-
-const typeLabel = computed(() => props.brewery.brewery_type || 'inconnu')
-const badgeTone = computed(() => BADGE_TONES[props.brewery.brewery_type] || 'neutral')
+// Couleur du visuel, assortie au badge
+const badgeTone = computed(() => badgeToneOf(props.brewery.brewery_type))
 
 // « Ville, Pays » en ignorant les champs vides
 const location = computed(() =>
@@ -50,9 +39,7 @@ const formattedDistance = computed(() =>
 <template>
   <article class="brewery-card">
     <header class="brewery-card__top">
-      <span class="brewery-card__badge" :class="`brewery-card__badge--${badgeTone}`">
-        {{ typeLabel }}
-      </span>
+      <CategoryBadge :type="brewery.brewery_type" />
       <span v-if="formattedDistance" class="brewery-card__distance">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 11 22 2l-9 19-2-8-8-2Z" />
@@ -106,7 +93,12 @@ const formattedDistance = computed(() =>
 .brewery-card {
   --card-ink: #0b1527;
   --card-muted: #475569;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   --card-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   display: flex;
@@ -138,38 +130,6 @@ const formattedDistance = computed(() =>
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.brewery-card__badge {
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-family: var(--card-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Couleurs choisies pour garder un contraste ≥ 4.5:1 (WCAG AA) */
-.brewery-card__badge--amber {
-  background: #fde3cc;
-  color: #7c3a0b;
-}
-.brewery-card__badge--blue {
-  background: #dbe7fb;
-  color: #1e3a8a;
-}
-.brewery-card__badge--indigo {
-  background: #e0e3fa;
-  color: #312e81;
-}
-.brewery-card__badge--grey {
-  background: #e5e7eb;
-  color: #374151;
-}
-.brewery-card__badge--neutral {
-  background: #eef2f7;
-  color: var(--card-ink);
 }
 
 .brewery-card__distance {
