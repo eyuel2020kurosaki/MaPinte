@@ -80,18 +80,25 @@ const websiteLabel = computed(() =>
             <dt>Adresse</dt>
             <dd>{{ fullAddress }}</dd>
           </div>
-          <div v-if="brewery.phone" class="detail__row">
+          <div class="detail__row">
             <dt>Téléphone</dt>
             <dd>
-              <a :href="`tel:${brewery.phone}`">{{ brewery.phone }}</a>
+              <a v-if="brewery.phone" :href="`tel:${brewery.phone}`">{{ brewery.phone }}</a>
+              <span v-else class="detail__empty">Non renseigné</span>
             </dd>
           </div>
-          <div v-if="brewery.website_url" class="detail__row">
+          <div class="detail__row">
             <dt>Site web</dt>
             <dd>
-              <a :href="brewery.website_url" target="_blank" rel="noopener noreferrer">
+              <a
+                v-if="brewery.website_url"
+                :href="brewery.website_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {{ websiteLabel }}
               </a>
+              <span v-else class="detail__empty">Non renseigné</span>
             </dd>
           </div>
         </dl>
@@ -182,6 +189,11 @@ const websiteLabel = computed(() =>
 .detail__row a {
   color: #0f172a;
   font-weight: 600;
+}
+
+.detail__empty {
+  color: #64748b;
+  font-style: italic;
 }
 
 .detail__map {
