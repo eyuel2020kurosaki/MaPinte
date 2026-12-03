@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import Loader from '@/components/Loader.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
+import CategoryBadge from '@/components/CategoryBadge.vue'
 import { getBreweryById } from '@/services/breweryService.js'
 
 // Lit l'identifiant de la brasserie dans l'URL (/brewery/:id)
@@ -71,7 +72,7 @@ const websiteLabel = computed(() =>
     <article v-else-if="brewery" class="detail__card">
       <!-- Colonne gauche : informations -->
       <section class="detail__info">
-        <span class="detail__type">{{ brewery.brewery_type }}</span>
+        <CategoryBadge :type="brewery.brewery_type" />
         <h1 class="detail__name">{{ brewery.name }}</h1>
 
         <dl class="detail__list">
@@ -146,20 +147,6 @@ const websiteLabel = computed(() =>
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   background: #ffffff;
-}
-
-/* Étiquette du type (sera remplacée par CategoryBadge.vue, tâche #19) */
-.detail__type {
-  display: inline-block;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #eef2f7;
-  color: #0f172a;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .detail__name {
