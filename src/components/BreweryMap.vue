@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -36,10 +37,13 @@ const breweryIcon = L.icon({
   shadowSize: [41, 41],
 })
 
+const router = useRouter()
+
 const mapContainer = ref(null)
 let map = null
 let breweriesLayer = null
 let userMarker = null
+let resizeObserver = null
 
 // Échappe le texte venant de l'API avant de l'injecter dans le HTML du popup
 function escapeHtml(value) {
@@ -51,9 +55,15 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;')
 }
 
+// Infobulle : nom, type, ville / pays et lien vers la fiche (test d'acceptation US-2.3)
 function popupContent(brewery) {
   const location = [brewery.city, brewery.country].filter(Boolean).map(escapeHtml).join(', ')
-  return `<strong>${escapeHtml(brewery.name)}</strong>${location ? `<br>${location}` : ''}`
+  const type = brewery.brewery_type ? `<br><small>${escapeHtml(brewery.brewery_type)}</small>` : ''
+  const id = encodeURIComponent(brewery.id)
+  return (
+    `<strong>${escapeHtml(brewery.name)}</strong>${type}${location ? `<br>${location}` : ''}` +
+    `<br><a href="/brewery/${id}" data-brewery-id="${id}">Voir la fiche</a>`
+  )
 }
 
 // Retourne [lat, lng] ou null si la brasserie n'a pas de coordonnées valides
@@ -114,7 +124,10 @@ function updateUserMarker() {
 }
 
 onMounted(() => {
-  map = L.map(mapContainer.value, { zoomControl: true }).setView(DEFAULT_CENTER, DEFAULT_ZOOM)
+  map = L.map(mapContainer.value, { zoomControl: true, minZoom: 2 }).setView(
+    DEFAULT_CENTER,
+    DEFAULT_ZOOM,
+  )
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -123,11 +136,27 @@ onMounted(() => {
 
   breweriesLayer = L.layerGroup().addTo(map)
 
+  // Leaflet mesure le conteneur à la création : si la mise en page change ensuite
+  // (grille, passage mobile/desktop), il faut lui redemander la taille, sinon
+  // seule une partie des tuiles s'affiche.
+  resizeObserver = new ResizeObserver(() => map?.invalidateSize())
+  resizeObserver.observe(mapContainer.value)
+
+  // Lien « Voir la fiche » des infobulles : navigation SPA (sans recharger la page)
+  map.on('popupopen', (event) => {
+    const link = event.popup.getElement()?.querySelector('a[data-brewery-id]')
+    link?.addEventListener('click', (clickEvent) => {
+      clickEvent.preventDefault()
+      router.push(`/brewery/${link.dataset.breweryId}`)
+    })
+  })
+
   updateUserMarker()
   updateBreweryMarkers()
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   map?.remove()
   map = null
 })
