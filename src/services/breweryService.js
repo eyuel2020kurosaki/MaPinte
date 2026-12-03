@@ -22,3 +22,13 @@ export async function searchBreweries(query, params = {}) {
   })
   return response.data
 }
+
+/**
+ * Récupère une brasserie par son identifiant.
+ * @param {string} id - Identifiant de la brasserie (ex. route.params.id)
+ * @returns {Promise<Object>} La brasserie
+ */
+export async function getBreweryById(id) {
+  const response = await api.get(`/${id}`)
+  return response.data
+}
