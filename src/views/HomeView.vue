@@ -7,7 +7,8 @@ import SearchBar from '@/components/SearchBar.vue'
 import BreweryList from '@/components/BreweryList.vue'
 import Pagination from '@/components/Pagination.vue'
 import BreweryMap from '@/components/BreweryMap.vue'
-import { useGeolocation } from '@/composables/useGeolocation.js'
+import FilterPanel from '@/components/FilterPanel.vue'
+import SortSelector from '@/components/SortSelector.vue'
 import { useBreweryStore } from '@/stores/useBreweryStore.js'
 
 const store = useBreweryStore()
@@ -33,9 +34,6 @@ watch(
   },
 )
 
-// « Ma position actuelle » (US-2.3) : demande la position GPS puis met à jour le store
-const { geoError, isLocating, getCurrentPosition } = useGeolocation()
-
 // Appelé par la SearchBar après le debounce (ou immédiatement avec '' via le bouton ×)
 function onSearch(query) {
   store.setSearchQuery(query)
@@ -44,14 +42,6 @@ function onSearch(query) {
 function resetSearch() {
   searchQuery.value = ''
   store.setSearchQuery('')
-}
-
-// Demande la position GPS puis recharge les brasseries les plus proches ;
-// en cas de refus, geoError s'affiche sous le bouton et le catalogue reste utilisable
-async function locateMe() {
-  const position = await getCurrentPosition()
-  if (!position) return
-  store.setUserLocation(position)
 }
 
 // Appelé par Pagination.vue (@change-page) : charge la page demandée
@@ -72,16 +62,9 @@ onMounted(() => {
 
     <div class="home__toolbar">
       <SearchBar v-model="searchQuery" class="home__search" @search="onSearch" />
-      <button type="button" class="home__locate" :disabled="isLocating" @click="locateMe">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-          <circle cx="12" cy="12" r="7" />
-        </svg>
-        {{ isLocating ? 'Localisation…' : 'Ma position actuelle' }}
-      </button>
+      <!-- Filtres Type / Pays / Ville, « Ma position actuelle » et « Réinitialiser » (US-3.2) -->
+      <FilterPanel class="home__filters" />
     </div>
-    <p v-if="geoError" class="home__geo-error" role="status">{{ geoError }}</p>
 
     <div class="home__layout">
       <section class="catalogue" :aria-busy="isLoading">
@@ -100,16 +83,24 @@ onMounted(() => {
             « {{ filters.query }} » ne correspond à aucune brasserie. Vérifiez l'orthographe ou
             essayez un autre nom, une ville…
           </p>
-          <button v-if="filters.query" type="button" class="empty-state__reset" @click="resetSearch">
+          <button
+            v-if="filters.query"
+            type="button"
+            class="empty-state__reset"
+            @click="resetSearch"
+          >
             Effacer la recherche
           </button>
         </div>
 
         <template v-else>
-          <p class="catalogue__count" role="status">
-            <strong>{{ sortedBreweries.length }}</strong>
-            {{ sortedBreweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
-          </p>
+          <div class="catalogue__header">
+            <p class="catalogue__count" role="status">
+              <strong>{{ sortedBreweries.length }}</strong>
+              {{ sortedBreweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
+            </p>
+            <SortSelector />
+          </div>
           <BreweryList :breweries="sortedBreweries" :user-location="userLocation" />
           <Pagination
             :current-page="currentPage"
@@ -147,52 +138,8 @@ onMounted(() => {
   max-width: 480px;
 }
 
-.home__locate {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 10px;
-  background: #0b1527;
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.home__locate:hover {
-  background: #1e2a44;
-}
-
-.home__locate:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
-.home__locate:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
-}
-
-.home__locate svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-/* Message discret si la géolocalisation est refusée ou indisponible (US-2.3) */
-.home__geo-error {
-  margin: 8px 0 0;
-  color: #64748b;
-  font-size: 0.875rem;
+.home__filters {
+  flex: 1 1 auto;
 }
 
 /* Maquette : liste à gauche, carte collante à droite ; carte sous la liste en dessous de 1024 px */
@@ -225,9 +172,19 @@ onMounted(() => {
   min-width: 0;
 }
 
+/* Maquette : compteur à gauche, « Trier par » à droite */
+.catalogue__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 20px;
+}
+
 /* Maquette : « 245 brasseries trouvées », nombre en gras, police monospace */
 .catalogue__count {
-  margin: 0 0 20px;
+  margin: 0;
   color: #0b1527;
   font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
   font-size: 0.8125rem;
