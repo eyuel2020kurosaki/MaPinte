@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import Loader from '@/components/Loader.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import SearchBar from '@/components/SearchBar.vue'
@@ -7,59 +8,33 @@ import BreweryList from '@/components/BreweryList.vue'
 import Pagination from '@/components/Pagination.vue'
 import BreweryMap from '@/components/BreweryMap.vue'
 import { useGeolocation } from '@/composables/useGeolocation.js'
-import { getBreweries, searchBreweries } from '@/services/breweryService.js'
+import { useBreweryStore } from '@/stores/useBreweryStore.js'
 
-const PER_PAGE = 12
+const store = useBreweryStore()
+const { breweries, filters, currentPage, userLocation, isLoading, error, hasNextPage, isEmpty } =
+  storeToRefs(store)
 
-const breweries = ref([])
-const isLoading = ref(false)
-const error = ref(null)
+// Texte affiché dans la SearchBar (synchronisé avec filters.query)
+const searchQuery = ref(filters.value.query)
 
-// Texte saisi dans la SearchBar (v-model) et dernier terme réellement envoyé à l'API
-const searchQuery = ref('')
-const activeQuery = ref('')
+watch(
+  () => filters.value.query,
+  (newQuery) => {
+    searchQuery.value = newQuery
+  },
+)
 
-// Page courante, remise à 1 à chaque nouvelle recherche (utilisée par Pagination.vue, US-1.3)
-const currentPage = ref(1)
-
-// « Ma position actuelle » (US-2.3) : position GPS de l'utilisateur, erreur éventuelle
-const { coords: userLocation, geoError, isLocating, getCurrentPosition } = useGeolocation()
-
-// Numéro de la dernière requête : ignore les réponses arrivées dans le désordre
-let lastRequestId = 0
-
-async function loadBreweries() {
-  const requestId = ++lastRequestId
-  isLoading.value = true
-  error.value = null
-  try {
-    const query = activeQuery.value
-    const params = { page: currentPage.value, per_page: PER_PAGE }
-    // Position connue et pas de recherche : brasseries triées par distance (by_dist)
-    if (userLocation.value && !query) {
-      params.by_dist = `${userLocation.value.lat},${userLocation.value.lng}`
-    }
-    const results = query ? await searchBreweries(query, params) : await getBreweries(params)
-    if (requestId === lastRequestId) breweries.value = results
-  } catch {
-    if (requestId !== lastRequestId) return
-    error.value = 'Impossible de charger les brasseries. Vérifiez votre connexion.'
-    breweries.value = []
-  } finally {
-    if (requestId === lastRequestId) isLoading.value = false
-  }
-}
+// « Ma position actuelle » (US-2.3) : demande la position GPS puis met à jour le store
+const { geoError, isLocating, getCurrentPosition } = useGeolocation()
 
 // Appelé par la SearchBar après le debounce (ou immédiatement avec '' via le bouton ×)
 function onSearch(query) {
-  activeQuery.value = query
-  currentPage.value = 1
-  loadBreweries()
+  store.setSearchQuery(query)
 }
 
 function resetSearch() {
   searchQuery.value = ''
-  onSearch('')
+  store.setSearchQuery('')
 }
 
 // Demande la position GPS puis recharge les brasseries les plus proches ;
@@ -67,23 +42,19 @@ function resetSearch() {
 async function locateMe() {
   const position = await getCurrentPosition()
   if (!position) return
-  currentPage.value = 1
-  loadBreweries()
+  store.setUserLocation(position)
 }
-
-// Une page pleine (PER_PAGE résultats) signifie qu'il peut y avoir une page suivante
-const hasNextPage = computed(() => breweries.value.length === PER_PAGE)
 
 // Appelé par Pagination.vue (@change-page) : charge la page demandée
 function onChangePage(page) {
-  currentPage.value = page
-  loadBreweries()
+  store.setPage(page)
 }
 
-// Aucun résultat après un chargement réussi
-const isEmpty = computed(() => !isLoading.value && !error.value && breweries.value.length === 0)
-
-onMounted(loadBreweries)
+onMounted(() => {
+  if (breweries.value.length === 0 || error.value) {
+    store.fetchBreweries()
+  }
+})
 </script>
 
 <template>
@@ -106,21 +77,21 @@ onMounted(loadBreweries)
     <div class="home__layout">
       <section class="catalogue" :aria-busy="isLoading">
         <Loader v-if="isLoading" />
-        <ErrorBanner v-else-if="error" :message="error" @retry="loadBreweries" />
+        <ErrorBanner v-else-if="error" :message="error" @retry="store.fetchBreweries()" />
 
         <div v-else-if="isEmpty" class="empty-state" role="status">
           <p class="empty-state__title">
             {{
-              activeQuery
+              filters.query
                 ? 'Aucune brasserie trouvée pour cette recherche'
                 : 'Aucune brasserie à afficher'
             }}
           </p>
-          <p v-if="activeQuery" class="empty-state__hint">
-            « {{ activeQuery }} » ne correspond à aucune brasserie. Vérifiez l'orthographe ou
+          <p v-if="filters.query" class="empty-state__hint">
+            « {{ filters.query }} » ne correspond à aucune brasserie. Vérifiez l'orthographe ou
             essayez un autre nom, une ville…
           </p>
-          <button v-if="activeQuery" type="button" class="empty-state__reset" @click="resetSearch">
+          <button v-if="filters.query" type="button" class="empty-state__reset" @click="resetSearch">
             Effacer la recherche
           </button>
         </div>
