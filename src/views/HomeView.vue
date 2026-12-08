@@ -21,6 +21,7 @@ const {
   error,
   hasNextPage,
   isEmpty,
+  favoritesCount,
 } = storeToRefs(store)
 
 // Texte affiché dans la SearchBar (synchronisé avec filters.query)
@@ -54,6 +55,12 @@ async function locateMe() {
   store.setUserLocation(position)
 }
 
+// Bouton « Favoris » (US-3.1) : affiche seulement les favoris, ou revient au catalogue.
+// setFilters remet la page à 1 et recharge l'API quand on quitte le mode favoris.
+function toggleFavoritesOnly() {
+  store.setFilters({ favoritesOnly: !filters.value.favoritesOnly })
+}
+
 // Appelé par Pagination.vue (@change-page) : charge la page demandée
 function onChangePage(page) {
   store.setPage(page)
@@ -80,6 +87,21 @@ onMounted(() => {
         </svg>
         {{ isLocating ? 'Localisation…' : 'Ma position actuelle' }}
       </button>
+      <!-- Filtre Favoris : bouton bascule (aria-pressed), avec le nombre de favoris -->
+      <button
+        type="button"
+        class="home__favorites"
+        :class="{ 'home__favorites--active': filters.favoritesOnly }"
+        :aria-pressed="filters.favoritesOnly"
+        @click="toggleFavoritesOnly"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+          />
+        </svg>
+        Favoris ({{ favoritesCount }})
+      </button>
     </div>
     <p v-if="geoError" class="home__geo-error" role="status">{{ geoError }}</p>
 
@@ -89,7 +111,14 @@ onMounted(() => {
         <ErrorBanner v-else-if="error" :message="error" @retry="store.fetchBreweries()" />
 
         <div v-else-if="isEmpty" class="empty-state" role="status">
-          <p class="empty-state__title">
+          <!-- Mode favoris sans aucun favori : message dédié -->
+          <p v-if="filters.favoritesOnly && favoritesCount === 0" class="empty-state__title">
+            Aucun favori pour l'instant
+          </p>
+          <p v-if="filters.favoritesOnly && favoritesCount === 0" class="empty-state__hint">
+            Cliquez sur le cœur d'une brasserie pour l'ajouter à vos favoris.
+          </p>
+          <p v-else class="empty-state__title">
             {{
               filters.query
                 ? 'Aucune brasserie trouvée pour cette recherche'
@@ -100,7 +129,12 @@ onMounted(() => {
             « {{ filters.query }} » ne correspond à aucune brasserie. Vérifiez l'orthographe ou
             essayez un autre nom, une ville…
           </p>
-          <button v-if="filters.query" type="button" class="empty-state__reset" @click="resetSearch">
+          <button
+            v-if="filters.query"
+            type="button"
+            class="empty-state__reset"
+            @click="resetSearch"
+          >
             Effacer la recherche
           </button>
         </div>
@@ -145,6 +179,46 @@ onMounted(() => {
 .home__search {
   flex: 1 1 280px;
   max-width: 480px;
+}
+
+/* Bouton Favoris : contour sombre, fond sombre quand le filtre est actif */
+.home__favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #0b1527;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0b1527;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home__favorites svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.home__favorites--active {
+  background: #0b1527;
+  color: #ffffff;
+}
+
+/* Cœur rempli quand on affiche les favoris */
+.home__favorites--active svg {
+  fill: currentColor;
+}
+
+.home__favorites:focus-visible {
+  outline: 3px solid #b8860b;
+  outline-offset: 2px;
 }
 
 .home__locate {
