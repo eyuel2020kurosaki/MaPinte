@@ -11,8 +11,17 @@ import { useGeolocation } from '@/composables/useGeolocation.js'
 import { useBreweryStore } from '@/stores/useBreweryStore.js'
 
 const store = useBreweryStore()
-const { breweries, filters, currentPage, userLocation, isLoading, error, hasNextPage, isEmpty } =
-  storeToRefs(store)
+const {
+  breweries,
+  sortedBreweries,
+  filters,
+  currentPage,
+  userLocation,
+  isLoading,
+  error,
+  hasNextPage,
+  isEmpty,
+} = storeToRefs(store)
 
 // Texte affiché dans la SearchBar (synchronisé avec filters.query)
 const searchQuery = ref(filters.value.query)
@@ -98,10 +107,10 @@ onMounted(() => {
 
         <template v-else>
           <p class="catalogue__count" role="status">
-            <strong>{{ breweries.length }}</strong>
-            {{ breweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
+            <strong>{{ sortedBreweries.length }}</strong>
+            {{ sortedBreweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
           </p>
-          <BreweryList :breweries="breweries" :user-location="userLocation" />
+          <BreweryList :breweries="sortedBreweries" :user-location="userLocation" />
           <Pagination
             :current-page="currentPage"
             :has-next-page="hasNextPage"
@@ -112,7 +121,7 @@ onMounted(() => {
 
       <!-- Carte toujours montée (hors du v-if) pour ne pas recréer Leaflet à chaque chargement -->
       <aside class="home__map">
-        <BreweryMap :breweries="breweries" :user-location="userLocation" />
+        <BreweryMap :breweries="sortedBreweries" :user-location="userLocation" />
       </aside>
     </div>
   </main>
