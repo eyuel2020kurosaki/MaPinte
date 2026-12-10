@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBreweryStore } from '@/stores/useBreweryStore.js'
 import { useGeolocation } from '@/composables/useGeolocation.js'
@@ -60,6 +60,14 @@ const city = computed({
   set: (value) => store.setFilters({ city: value }),
 })
 
+// Vrai quand les filtres sont affichés sur mobile (US-3.3)
+const filtresOuverts = ref(false)
+
+// Affiche ou cache les filtres sur mobile
+function basculerFiltres() {
+  filtresOuverts.value = !filtresOuverts.value
+}
+
 // « Ma position actuelle » : demande la position GPS puis met à jour le store
 const { geoError, isLocating, getCurrentPosition } = useGeolocation()
 
@@ -71,7 +79,25 @@ async function locateMe() {
 
 <template>
   <div class="filter-panel">
-    <div class="filter-panel__controls" role="group" aria-label="Filtres">
+    <!-- Bouton « Filtres » : visible seulement sur mobile (US-3.3) -->
+    <button
+      type="button"
+      class="filter-panel__button filter-panel__toggle"
+      :aria-expanded="filtresOuverts"
+      aria-controls="filter-panel-controls"
+      @click="basculerFiltres"
+    >
+      {{ filtresOuverts ? 'Masquer les filtres' : 'Filtres' }}
+    </button>
+
+    <!-- Sur mobile, la classe filter-panel__controls--ouvert affiche les filtres -->
+    <div
+      id="filter-panel-controls"
+      class="filter-panel__controls"
+      :class="{ 'filter-panel__controls--ouvert': filtresOuverts }"
+      role="group"
+      aria-label="Filtres"
+    >
       <label class="filter-panel__field">
         <span class="filter-panel__label">Type :</span>
         <select v-model="type" class="filter-panel__select">
@@ -245,5 +271,45 @@ async function locateMe() {
   margin: 8px 0 0;
   color: #64748b;
   font-size: 0.875rem;
+}
+
+/* Bouton « Filtres » : caché sur grand écran (US-3.3) */
+.filter-panel__toggle {
+  display: none;
+}
+
+/* Mobile (moins de 768 px) */
+@media (max-width: 767px) {
+  /* Le bouton « Filtres » prend toute la largeur */
+  .filter-panel__toggle {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Filtres cachés par défaut, puis empilés en colonne */
+  .filter-panel__controls {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 8px;
+  }
+
+  /* Filtres ouverts : on les affiche */
+  .filter-panel__controls--ouvert {
+    display: flex;
+  }
+
+  /* Chaque filtre et bouton prend toute la largeur */
+  .filter-panel__field,
+  .filter-panel__button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Le menu déroulant remplit son bloc */
+  .filter-panel__select {
+    flex: 1;
+  }
 }
 </style>
