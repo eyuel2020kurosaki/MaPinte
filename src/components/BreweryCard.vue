@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
+// Bouton cœur pour ajouter/retirer des favoris (US-3.1)
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import { badgeToneOf } from '@/utils/breweryTypes.js'
 
 const props = defineProps({
@@ -40,12 +42,16 @@ const formattedDistance = computed(() =>
   <article class="brewery-card">
     <header class="brewery-card__top">
       <CategoryBadge :type="brewery.brewery_type" />
-      <span v-if="formattedDistance" class="brewery-card__distance">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 11 22 2l-9 19-2-8-8-2Z" />
-        </svg>
-        {{ formattedDistance }}
-      </span>
+      <!-- À droite : distance (si connue) puis bouton favori -->
+      <div class="brewery-card__actions">
+        <span v-if="formattedDistance" class="brewery-card__distance">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11 22 2l-9 19-2-8-8-2Z" />
+          </svg>
+          {{ formattedDistance }}
+        </span>
+        <FavoriteButton :brewery="brewery" />
+      </div>
     </header>
 
     <!-- Visuel décoratif : l'API ne fournit pas de photo -->
@@ -130,6 +136,13 @@ const formattedDistance = computed(() =>
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* Distance et cœur alignés côte à côte, à droite du badge */
+.brewery-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .brewery-card__distance {

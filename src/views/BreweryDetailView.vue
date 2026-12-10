@@ -4,6 +4,8 @@ import { useRoute, RouterLink } from 'vue-router'
 import Loader from '@/components/Loader.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
+// Bouton cœur pour ajouter/retirer des favoris (US-3.1)
+import FavoriteButton from '@/components/FavoriteButton.vue'
 import { getBreweryById } from '@/services/breweryService.js'
 
 // Lit l'identifiant de la brasserie dans l'URL (/brewery/:id)
@@ -72,7 +74,11 @@ const websiteLabel = computed(() =>
     <article v-else-if="brewery" class="detail__card">
       <!-- Colonne gauche : informations -->
       <section class="detail__info">
-        <CategoryBadge :type="brewery.brewery_type" />
+        <!-- Ligne du haut : badge du type à gauche, bouton favori à droite -->
+        <div class="detail__head">
+          <CategoryBadge :type="brewery.brewery_type" />
+          <FavoriteButton :brewery="brewery" />
+        </div>
         <h1 class="detail__name">{{ brewery.name }}</h1>
 
         <dl class="detail__list">
@@ -154,6 +160,14 @@ const websiteLabel = computed(() =>
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   background: #ffffff;
+}
+
+/* Badge et cœur aux deux extrémités de la ligne */
+.detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .detail__name {
