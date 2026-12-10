@@ -155,6 +155,17 @@ onMounted(() => {
   updateBreweryMarkers()
 })
 
+// Appelé par le parent quand la carte redevient visible (bascule Liste / Carte sur mobile) :
+// tant qu'elle est masquée (display: none), Leaflet mesure un conteneur de 0 px et
+// fitBounds calcule un mauvais zoom. On redemande la taille puis on recadre les marqueurs.
+function refresh() {
+  if (!map) return
+  map.invalidateSize()
+  updateBreweryMarkers()
+}
+
+defineExpose({ refresh })
+
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   map?.remove()
