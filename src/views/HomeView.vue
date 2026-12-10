@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import Loader from '@/components/Loader.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
@@ -51,6 +51,19 @@ function toggleFavoritesOnly() {
   store.setFilters({ favoritesOnly: !filters.value.favoritesOnly })
 }
 
+// Mobile (< 768 px) : on affiche soit la liste, soit la carte (US-3.3)
+const mobileView = ref('list')
+const mapRef = ref(null)
+
+function showView(view) {
+  mobileView.value = view
+  // La carte était masquée (display: none) : Leaflet doit recalculer sa taille
+  // une fois qu'elle est de nouveau visible, sinon les tuiles s'affichent mal.
+  if (view === 'map') {
+    nextTick(() => mapRef.value?.refresh())
+  }
+}
+
 // Appelé par Pagination.vue (@change-page) : charge la page demandée
 function onChangePage(page) {
   store.setPage(page)
@@ -88,7 +101,29 @@ onMounted(() => {
       </button>
     </div>
 
-    <div class="home__layout">
+    <!-- Bascule Liste / Carte, visible uniquement sur mobile (US-3.3) -->
+    <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+      <button
+        type="button"
+        class="view-toggle__btn"
+        :class="{ 'view-toggle__btn--active': mobileView === 'list' }"
+        :aria-pressed="mobileView === 'list'"
+        @click="showView('list')"
+      >
+        Liste
+      </button>
+      <button
+        type="button"
+        class="view-toggle__btn"
+        :class="{ 'view-toggle__btn--active': mobileView === 'map' }"
+        :aria-pressed="mobileView === 'map'"
+        @click="showView('map')"
+      >
+        Carte
+      </button>
+    </div>
+
+    <div class="home__layout" :class="`home__layout--${mobileView}`">
       <section class="catalogue" :aria-busy="isLoading">
         <Loader v-if="isLoading" />
         <ErrorBanner v-else-if="error" :message="error" @retry="store.fetchBreweries()" />
@@ -141,7 +176,7 @@ onMounted(() => {
 
       <!-- Carte toujours montée (hors du v-if) pour ne pas recréer Leaflet à chaque chargement -->
       <aside class="home__map">
-        <BreweryMap :breweries="sortedBreweries" :user-location="userLocation" />
+        <BreweryMap ref="mapRef" :breweries="sortedBreweries" :user-location="userLocation" />
       </aside>
     </div>
   </main>
@@ -226,6 +261,8 @@ onMounted(() => {
   height: 600px;
 }
 
+/* Breakpoints : desktop > 1024 px (liste + carte côte à côte),
+   tablette 768–1024 px (carte sous la liste), mobile < 768 px (bascule Liste / Carte) */
 @media (max-width: 1024px) {
   .home__layout {
     grid-template-columns: 1fr;
@@ -234,6 +271,64 @@ onMounted(() => {
   .home__map {
     position: static;
     height: 400px;
+  }
+}
+
+/* Bascule Liste / Carte : masquée sur tablette et desktop */
+.view-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .home {
+    padding: 20px 12px;
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 4px;
+    margin-top: 16px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #f1f5f9;
+  }
+
+  .view-toggle__btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .view-toggle__btn--active {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .view-toggle__btn:focus-visible {
+    outline: 3px solid #b8860b;
+    outline-offset: 2px;
+  }
+
+  .home__layout {
+    margin-top: 16px;
+  }
+
+  /* Un seul panneau visible à la fois */
+  .home__layout--list .home__map,
+  .home__layout--map .catalogue {
+    display: none;
+  }
+
+  .home__map {
+    height: calc(100vh - 220px);
+    min-height: 360px;
   }
 }
 
