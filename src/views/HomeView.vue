@@ -284,6 +284,15 @@ onMounted(() => {
     padding: 20px 12px;
   }
 
+  .home__search,
+  .home__filters,
+  .home__favorites {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+  }
+
   .view-toggle {
     display: flex;
     gap: 4px;
