@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
 // Bouton cœur pour ajouter/retirer des favoris (US-3.1)
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { badgeToneOf } from '@/utils/breweryTypes.js'
+import { breweryImageOf } from '@/utils/breweryImages.js'
 
 const props = defineProps({
   // Objet brasserie tel que renvoyé par l'API Open Brewery DB
@@ -18,7 +19,13 @@ const props = defineProps({
   },
 })
 
-// Couleur du visuel, assortie au badge
+// Photo choisie selon le type (micro, brewpub, regional…), image générique sinon (US-4.1)
+const image = computed(() => breweryImageOf(props.brewery.brewery_type))
+
+// Passe à true si la photo ne se charge pas : on garde alors seulement le fond coloré
+const imageFailed = ref(false)
+
+// Couleur de fond du visuel, assortie au badge (visible tant que la photo n'est pas chargée)
 const badgeTone = computed(() => badgeToneOf(props.brewery.brewery_type))
 
 // « Ville, Pays » en ignorant les champs vides
@@ -54,21 +61,19 @@ const formattedDistance = computed(() =>
       </div>
     </header>
 
-    <!-- Visuel décoratif : l'API ne fournit pas de photo -->
-    <div
-      class="brewery-card__visual"
-      :class="`brewery-card__visual--${badgeTone}`"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24">
-        <path d="M17 11h1a3 3 0 0 1 0 6h-1" />
-        <path d="M9 12v6" />
-        <path d="M13 12v6" />
-        <path
-          d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"
-        />
-        <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
-      </svg>
+    <!-- Photo d'illustration du type : alt vide car le badge donne déjà cette information -->
+    <div class="brewery-card__visual" :class="`brewery-card__visual--${badgeTone}`">
+      <img
+        v-if="!imageFailed"
+        class="brewery-card__photo"
+        :src="image"
+        alt=""
+        width="800"
+        height="450"
+        loading="lazy"
+        decoding="async"
+        @error="imageFailed = true"
+      />
     </div>
 
     <div class="brewery-card__body">
@@ -163,40 +168,33 @@ const formattedDistance = computed(() =>
   stroke-linejoin: round;
 }
 
+/* Cadre 16:9 : la hauteur est réservée avant le chargement de la photo, la page ne saute pas */
 .brewery-card__visual {
-  display: grid;
-  place-items: center;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
+  overflow: hidden;
 }
 
-.brewery-card__visual svg {
-  width: 56px;
-  height: 56px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.8;
+.brewery-card__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
+/* Fond de repli : visible pendant le chargement ou si la photo ne se charge pas */
 .brewery-card__visual--amber {
   background: linear-gradient(135deg, #fdf1e4, #f6d3ad);
-  color: #9a4a12;
 }
 .brewery-card__visual--blue {
   background: linear-gradient(135deg, #eef4fd, #c9dbf7);
-  color: #1e3a8a;
 }
 .brewery-card__visual--indigo {
   background: linear-gradient(135deg, #f0f1fd, #cdd2f5);
-  color: #312e81;
 }
 .brewery-card__visual--grey,
 .brewery-card__visual--neutral {
   background: linear-gradient(135deg, #f4f6f9, #dde3eb);
-  color: #475569;
 }
 
 .brewery-card__body {
