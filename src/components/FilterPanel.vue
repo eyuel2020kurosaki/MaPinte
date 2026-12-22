@@ -255,8 +255,12 @@ async function locateMe() {
 
 /* Message discret si la géolocalisation est refusée ou indisponible */
 .filter-panel__error {
+  width: fit-content;
   margin: 8px 0 0;
-  color: #475569;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff5dc; /* fond clair : lisible sur la bière */
+  color: var(--encre);
   font-size: 0.875rem;
 }
 
@@ -273,17 +277,16 @@ async function locateMe() {
     display: flex;
     justify-content: center;
     width: 100%;
+    padding: 0 8px;
+    letter-spacing: 0;
   }
 
-  .filter-panel {
-    position: relative;
-  }
-
-  /* Fermés : cachés à la vue et au clavier. Ils s'ouvrent par-dessus la liste, qui ne bouge pas. */
+  /* Fermés : cachés à la vue et au clavier. Ils s'ouvrent sous la barre
+     d'outils (position: relative dans HomeView.vue), par-dessus la liste, qui ne bouge pas. */
   .filter-panel__controls {
     visibility: hidden;
     position: absolute;
-    inset: calc(100% - 4px) 0 auto;
+    inset: calc(100% + 6px) 0 auto;
     z-index: 2;
     flex-direction: column;
     align-items: stretch;
@@ -295,7 +298,7 @@ async function locateMe() {
       visibility 0s 380ms;
   }
 
-  /* Ouverts : ils coulent de sous le bouton, avec un bord de mousse */
+  /* Ouverts : ils coulent de sous la barre d'outils, avec un bord de mousse */
   .filter-panel__controls--ouvert {
     visibility: visible;
     clip-path: inset(0 0 -40px);

@@ -7,6 +7,7 @@ const observateur = new IntersectionObserver(
     const visibles = entrees.filter((entree) => entree.isIntersecting)
     visibles.forEach(({ target }, rang) => {
       observateur.unobserve(target)
+      if ('servi' in target.dataset) return // déjà montrée par un tri
       target.style.setProperty('--retard', `${Math.min(rang, 6) * 130}ms`)
       setTimeout(() => (target.dataset.servi = ''), attenteRideau())
     })

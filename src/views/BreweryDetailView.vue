@@ -159,7 +159,7 @@ const websiteLabel = computed(() =>
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 60px 16px 32px;
 }
 
 /* Même bouton de retour que les pages À propos et 404 (US-4.1) */

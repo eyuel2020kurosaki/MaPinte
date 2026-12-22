@@ -50,11 +50,11 @@ watch(animationsActives, (actives) => (actives ? jouerArrivee() : finEtape()), {
 }
 
 .rideau__biere--monte {
-  animation: monter 0.42s cubic-bezier(0.4, 0.1, 0.7, 0.85) both;
+  animation: monter 0.38s cubic-bezier(0.4, 0.1, 0.7, 0.85) both;
 }
 
 .rideau__biere--part {
-  animation: sortir 0.42s cubic-bezier(0.3, 0.15, 0.6, 0.9) both;
+  animation: sortir 0.35s cubic-bezier(0.3, 0.15, 0.6, 0.9) both;
 }
 
 /* L'écran est plein, la bière ballotte, puis le niveau descend */

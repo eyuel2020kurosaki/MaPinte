@@ -1,10 +1,4 @@
-import {
-  createRouter,
-  createWebHistory,
-  isNavigationFailure,
-  NavigationFailureType,
-  START_LOCATION,
-} from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { couvrirEcran, decouvrirEcran } from '../composables/useRideau.js'
 
@@ -60,8 +54,9 @@ router.afterEach((to, from, echec) => {
   // (ex. le nom d'une brasserie après le retour au catalogue)
   if (!echec) document.title = to.meta.title ? `${to.meta.title} · MaPinte` : 'MaPinte'
 
-  // Un autre clic a pris le relais : le rideau reste en place pour lui
-  if (!isNavigationFailure(echec, NavigationFailureType.cancelled)) decouvrirEcran()
+  // Toujours découvrir, même si un autre clic a annulé celui-ci : si la page suivante
+  // ne se charge pas, l'écran ne doit pas rester couvert.
+  decouvrirEcran()
 })
 
 export default router

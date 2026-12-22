@@ -202,11 +202,11 @@ onMounted(() => {
   position: relative;
   isolation: isolate;
   z-index: 1; /* les filtres ouverts passent devant la liste */
-  padding: 52px 0 28px;
+  padding: 56px 0 24px;
 }
 
 .home__tete h1 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   color: var(--encre);
 }
 
@@ -246,7 +246,7 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .home__search {
@@ -329,12 +329,20 @@ onMounted(() => {
 }
 
 @media (max-width: 767px) {
-  .home__search,
+  /* Les filtres s'ouvrent sous toute la barre d'outils (FilterPanel.vue) */
+  .home__toolbar {
+    position: relative;
+  }
+
+  .home__search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  /* « Filtres » et « Favoris » côte à côte : la barre d'outils reste basse */
   .home__filters,
   .home__favorites {
-    flex-basis: 100%;
-    width: 100%;
-    max-width: none;
+    flex: 1 1 40%;
     justify-content: center;
   }
 

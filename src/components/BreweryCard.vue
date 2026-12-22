@@ -137,12 +137,15 @@ const formattedDistance = computed(() =>
     scale 500ms var(--rebond);
 }
 
-/* Pas encore servie : v-servir pose data-servi quand la carte entre dans l'écran */
-[data-animations='oui'] .brewery-card:not([data-servi]) {
-  opacity: 0;
+/* Pas encore servie : v-servir pose data-servi quand la carte entre dans l'écran
+   (à l'impression, toutes les cartes restent visibles) */
+@media screen {
+  [data-animations='oui'] .brewery-card:not([data-servi]) {
+    opacity: 0;
+  }
 }
 
-.brewery-card[data-servi] {
+.brewery-card[data-servi=''] {
   animation: servir 750ms var(--retard) ease-out backwards;
 }
 
@@ -158,9 +161,10 @@ const formattedDistance = computed(() =>
 }
 
 .brewery-card__verre .biere {
-  visibility: hidden; /* vide, il ne calcule aucune bulle */
+  --biere-etat: paused; /* verre vide : ses bulles sont arrêtées */
+  visibility: hidden;
   opacity: var(--biere-cachee);
-  translate: 0 var(--biere-bas);
+  translate: 0 105%;
   transition:
     translate 700ms var(--verse),
     opacity 200ms ease,
@@ -177,6 +181,7 @@ const formattedDistance = computed(() =>
 }
 
 .brewery-card:has(:focus-visible) .biere {
+  --biere-etat: running;
   visibility: visible;
   opacity: 1;
   translate: 0 0;
@@ -198,6 +203,7 @@ const formattedDistance = computed(() =>
   }
 
   .brewery-card:hover .biere {
+    --biere-etat: running;
     visibility: visible;
     opacity: 1;
     translate: 0 0;
@@ -273,11 +279,11 @@ const formattedDistance = computed(() =>
   opacity: 0;
 }
 
-[data-servi] .brewery-card__visual::after {
+[data-servi=''] .brewery-card__visual::after {
   animation: photo-biere 1.3s calc(var(--retard) + 250ms) both;
 }
 
-[data-servi] .brewery-card__photo {
+[data-servi=''] .brewery-card__photo {
   animation: photo-visible 1.3s calc(var(--retard) + 250ms) backwards;
 }
 

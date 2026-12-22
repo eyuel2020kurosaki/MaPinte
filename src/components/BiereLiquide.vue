@@ -27,6 +27,15 @@
     linear-gradient(#f0aa22, #dd8f14 50%, var(--biere-fond, #b5660a));
 }
 
+/* Les bulles naissent dans le sombre, au fond du verre */
+.biere__corps::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: linear-gradient(transparent, var(--biere-fond, #b5660a) 85%);
+}
+
 /* Un même dessin à trois échelles : plus la bulle est grosse, plus elle monte vite.
    Chaque couche avance d'un motif entier (--pas), la boucle ne se voit donc pas. */
 .biere__bulles {
@@ -37,6 +46,7 @@
   animation:
     monter 2.8s linear infinite,
     balancer 1.7s ease-in-out infinite alternate;
+  animation-play-state: var(--biere-etat, running); /* paused : bière cachée, rien à calculer */
 }
 
 .biere__bulles--moyennes {

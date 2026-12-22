@@ -103,7 +103,9 @@ function updateBreweryMarkers() {
   }
 
   if (points.length > 0) {
-    map.fitBounds(points, { padding: [32, 32], maxZoom: 14 })
+    // animate: false : la carte est cadrée d'un coup, puis les marqueurs tombent. (Un zoom animé encore
+    // en cours quand on quitte la page provoquait une erreur dans Leaflet.)
+    map.fitBounds(points, { padding: [32, 32], maxZoom: 14, animate: false })
   }
 }
 

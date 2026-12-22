@@ -27,6 +27,8 @@ export const animationsActives = readonly(actives)
 export function basculerAnimations() {
   actives.value = !actives.value
   appliquer()
+  // Couper arrête aussi ce qui bouge déjà (cartes en plein tri)
+  if (!actives.value) document.getAnimations().forEach((animation) => animation.cancel())
   try {
     localStorage.setItem(CLE, actives.value ? 'oui' : 'non')
   } catch {
