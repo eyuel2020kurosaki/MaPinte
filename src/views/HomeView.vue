@@ -15,6 +15,7 @@ const store = useBreweryStore()
 const {
   breweries,
   sortedBreweries,
+  totalCount,
   filters,
   currentPage,
   userLocation,
@@ -160,8 +161,8 @@ onMounted(() => {
         <template v-else>
           <div class="catalogue__header">
             <p class="catalogue__count" role="status">
-              <strong>{{ sortedBreweries.length }}</strong>
-              {{ sortedBreweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
+              <strong>{{ totalCount.toLocaleString('fr-FR') }}</strong>
+              {{ totalCount > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
             </p>
             <SortSelector />
           </div>

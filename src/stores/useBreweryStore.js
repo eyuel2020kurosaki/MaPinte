@@ -1,9 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { getBreweries, searchBreweries } from '../services/breweryService.js'
+import { getBreweries, getBreweryMeta, searchBreweries } from '../services/breweryService.js'
 import { calculateDistanceKm } from '../composables/useGeolocation.js'
 
-const PER_PAGE = 12
+const PER_PAGE = 24
 const FAVORITES_STORAGE_KEY = 'mapinte:favorites'
 
 /**
@@ -57,6 +57,7 @@ function matchesFilters(brewery, activeFilters) {
 export const useBreweryStore = defineStore('brewery', () => {
   // --- State ---
   const breweries = ref([])
+  const totalBreweries = ref(null)
   const favorites = ref(loadFavorites())
   const filters = ref({
     query: '',
@@ -89,13 +90,11 @@ export const useBreweryStore = defineStore('brewery', () => {
   )
 
   /**
-   * Construit dynamiquement l'objet params pour Axios en omettant les filtres vides.
+   * Construit les paramètres de filtrage communs à /breweries et /breweries/meta
+   * en omettant les filtres vides.
    */
-  function buildApiParams() {
-    const params = {
-      page: currentPage.value,
-      per_page: PER_PAGE,
-    }
+  function buildFilterParams() {
+    const params = {}
 
     const type = filters.value.type.trim()
     const country = filters.value.country.trim()
@@ -104,6 +103,20 @@ export const useBreweryStore = defineStore('brewery', () => {
     if (type) params.by_type = type
     if (country) params.by_country = country
     if (city) params.by_city = city
+
+    return params
+  }
+
+  /**
+   * Construit dynamiquement l'objet params pour Axios en omettant les filtres vides.
+   */
+  function buildApiParams() {
+    const params = {
+      page: currentPage.value,
+      per_page: PER_PAGE,
+      ...buildFilterParams(),
+    }
+
     if (userLocation.value) {
       params.by_dist = `${userLocation.value.lat},${userLocation.value.lng}`
     }
@@ -149,9 +162,21 @@ export const useBreweryStore = defineStore('brewery', () => {
     return list
   })
 
-  const hasNextPage = computed(() =>
-    filters.value.favoritesOnly ? false : breweries.value.length === PER_PAGE,
-  )
+  const totalCount = computed(() => {
+    if (filters.value.favoritesOnly) return sortedBreweries.value.length
+    if (filters.value.query.trim()) return sortedBreweries.value.length
+    return totalBreweries.value ?? sortedBreweries.value.length
+  })
+
+  const hasNextPage = computed(() => {
+    if (filters.value.favoritesOnly) return false
+    if (!filters.value.query.trim() && totalBreweries.value !== null) {
+      return (
+        currentPage.value * PER_PAGE < totalBreweries.value && breweries.value.length === PER_PAGE
+      )
+    }
+    return breweries.value.length === PER_PAGE
+  })
   const isEmpty = computed(
     () => !isLoading.value && !error.value && sortedBreweries.value.length === 0,
   )
@@ -167,24 +192,43 @@ export const useBreweryStore = defineStore('brewery', () => {
   )
 
   // --- Actions ---
-  async function fetchBreweries() {
+  async function fetchBreweries({ includeMeta = true } = {}) {
     const requestId = ++lastRequestId
     isLoading.value = true
     error.value = null
 
     try {
       const query = filters.value.query.trim()
-      const results = query
-        ? await searchBreweries(query, { page: currentPage.value, per_page: PER_PAGE })
-        : await getBreweries(buildApiParams())
 
-      if (requestId === lastRequestId) {
-        breweries.value = results
+      if (query) {
+        const results = await searchBreweries(query, {
+          page: currentPage.value,
+          per_page: PER_PAGE,
+        })
+        if (requestId === lastRequestId) {
+          breweries.value = results
+          totalBreweries.value = null
+        }
+      } else {
+        const shouldFetchMeta = includeMeta || totalBreweries.value === null
+        const [results, meta] = await Promise.all([
+          getBreweries(buildApiParams()),
+          shouldFetchMeta ? getBreweryMeta(buildFilterParams()).catch(() => null) : null,
+        ])
+
+        if (requestId === lastRequestId) {
+          breweries.value = results
+          if (shouldFetchMeta) {
+            const parsedTotal = Number(meta?.total)
+            totalBreweries.value = Number.isFinite(parsedTotal) ? parsedTotal : null
+          }
+        }
       }
     } catch {
       if (requestId !== lastRequestId) return
       error.value = 'Impossible de charger les brasseries. Vérifiez votre connexion.'
       breweries.value = []
+      totalBreweries.value = null
     } finally {
       if (requestId === lastRequestId) {
         isLoading.value = false
@@ -248,7 +292,7 @@ export const useBreweryStore = defineStore('brewery', () => {
 
   function setPage(page) {
     currentPage.value = page
-    return fetchBreweries()
+    return fetchBreweries({ includeMeta: false })
   }
 
   function setUserLocation(coords) {
@@ -259,6 +303,7 @@ export const useBreweryStore = defineStore('brewery', () => {
 
   return {
     breweries,
+    totalBreweries,
     favorites,
     filters,
     sortBy,
@@ -267,6 +312,7 @@ export const useBreweryStore = defineStore('brewery', () => {
     isLoading,
     error,
     sortedBreweries,
+    totalCount,
     hasNextPage,
     isEmpty,
     favoritesCount,
