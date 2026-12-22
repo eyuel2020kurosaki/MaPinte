@@ -128,23 +128,29 @@ const websiteLabel = computed(() =>
 </template>
 
 <style scoped>
+/* Même largeur et mêmes marges que les autres pages (US-4.1) */
 .detail {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 16px;
 }
 
+/* Même bouton de retour que les pages À propos et 404 (US-4.1) */
 .detail__back {
   display: inline-block;
   margin-bottom: 24px;
-  color: #0f172a;
-  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #0b1527;
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }
 
 .detail__back:hover {
-  text-decoration: underline;
+  background: #1e2a44;
 }
 
 /* Desktop : deux colonnes (informations à gauche, carte à droite) */
@@ -159,7 +165,7 @@ const websiteLabel = computed(() =>
 .detail__map {
   padding: 24px;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #ffffff;
 }
 
@@ -172,10 +178,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__name {
-  margin: 12px 0 20px;
-  font-size: 28px;
-  line-height: 1.2;
-  color: #0f172a;
+  margin: 12px 0 24px;
 }
 
 .detail__list {
@@ -191,7 +194,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__row dt {
-  color: #64748b;
+  color: #475569;
   font-size: 14px;
 }
 
@@ -207,7 +210,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__empty {
-  color: #64748b;
+  color: #475569;
   font-style: italic;
 }
 
@@ -250,15 +253,8 @@ const websiteLabel = computed(() =>
   background: #1e293b;
 }
 
-.detail__back:focus-visible,
-.detail__row a:focus-visible,
-.detail__map-btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 /* Mobile : colonnes empilées */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .detail__card {
     grid-template-columns: 1fr;
   }

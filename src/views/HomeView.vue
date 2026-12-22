@@ -183,7 +183,9 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Même largeur et mêmes marges que les autres pages (US-4.1) */
 .home {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 32px 16px;
@@ -194,7 +196,7 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  margin-top: 16px;
+  margin-top: 24px;
 }
 
 .home__search {
@@ -210,12 +212,14 @@ onMounted(() => {
   height: 44px;
   padding: 0 16px;
   border: 1px solid #0b1527;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #ffffff;
   color: #0b1527;
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -250,11 +254,6 @@ onMounted(() => {
 /* Cœur rempli quand on affiche les favoris */
 .home__favorites--active svg {
   fill: currentColor;
-}
-
-.home__favorites:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 
 .home__filters {
@@ -295,10 +294,6 @@ onMounted(() => {
 }
 
 @media (max-width: 767px) {
-  .home {
-    padding: 20px 12px;
-  }
-
   .home__search,
   .home__filters,
   .home__favorites {
@@ -313,7 +308,7 @@ onMounted(() => {
     gap: 4px;
     margin-top: 16px;
     padding: 4px;
-    border-radius: 10px;
+    border-radius: 4px;
     background: #f1f5f9;
   }
 
@@ -322,7 +317,7 @@ onMounted(() => {
     min-height: 44px;
     padding: 8px 12px;
     border: none;
-    border-radius: 8px;
+    border-radius: 4px;
     background: transparent;
     color: #475569;
     font: inherit;
@@ -333,11 +328,6 @@ onMounted(() => {
   .view-toggle__btn--active {
     background: #0f172a;
     color: #fff;
-  }
-
-  .view-toggle__btn:focus-visible {
-    outline: 3px solid #b8860b;
-    outline-offset: 2px;
   }
 
   .home__layout {
@@ -400,14 +390,14 @@ onMounted(() => {
 
 .empty-state__hint {
   margin: 0;
-  color: #64748b;
+  color: #475569;
 }
 
 .empty-state__reset {
   margin-top: 8px;
   padding: 8px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #0f172a;
   color: #fff;
   font: inherit;
@@ -417,10 +407,5 @@ onMounted(() => {
 
 .empty-state__reset:hover {
   background: #1e293b;
-}
-
-.empty-state__reset:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>

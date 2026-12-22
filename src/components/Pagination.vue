@@ -61,7 +61,7 @@ function goTo(page) {
 .pagination__btn {
   padding: 6px 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #f1f5f9;
   color: #0f172a;
   font: inherit;
@@ -81,14 +81,9 @@ function goTo(page) {
   cursor: not-allowed;
 }
 
-.pagination__btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 .pagination__current {
   padding: 6px 12px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #0f172a;
   color: #ffffff;
   font-size: 12px;

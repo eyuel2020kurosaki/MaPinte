@@ -58,23 +58,18 @@ function optionLabel(option) {
 .sort-selector__label {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: #475569;
 }
 
 .sort-selector__select {
   height: 32px;
   padding: 0 8px;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #f1f5f9;
   color: inherit;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.sort-selector__select:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>

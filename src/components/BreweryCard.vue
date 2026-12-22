@@ -275,11 +275,6 @@ const formattedDistance = computed(() =>
   background: #1e2a44;
 }
 
-.brewery-card__cta:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
-}
-
 /* Animations réduites : l'ombre change, mais la carte ne bouge pas */
 @media (prefers-reduced-motion: reduce) {
   .brewery-card,

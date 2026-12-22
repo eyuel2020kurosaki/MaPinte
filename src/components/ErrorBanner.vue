@@ -47,7 +47,7 @@ defineEmits(['retry'])
 .error-banner__retry {
   padding: 8px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #842029;
   color: #fff;
   font: inherit;
@@ -57,10 +57,5 @@ defineEmits(['retry'])
 
 .error-banner__retry:hover {
   background: #6a1a21;
-}
-
-.error-banner__retry:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>
