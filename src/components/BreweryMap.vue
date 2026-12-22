@@ -68,10 +68,16 @@ function popupContent(brewery) {
 
 // Retourne [lat, lng] ou null si la brasserie n'a pas de coordonnées valides
 function getLatLng(brewery) {
-  if (brewery.latitude == null || brewery.longitude == null) return null
-  const lat = Number(brewery.latitude)
-  const lng = Number(brewery.longitude)
-  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null
+  if (!brewery) return null
+  const rawLat = brewery.latitude
+  const rawLng = brewery.longitude
+  if (rawLat == null || rawLng == null) return null
+  if (String(rawLat).trim() === '' || String(rawLng).trim() === '') return null
+  const lat = Number(rawLat)
+  const lng = Number(rawLng)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
+  return [lat, lng]
 }
 
 // Recrée les marqueurs + popups à partir de la liste de brasseries
@@ -89,7 +95,13 @@ function updateBreweryMarkers() {
     points.push(latLng)
   }
 
-  if (props.userLocation) points.push([props.userLocation.lat, props.userLocation.lng])
+  if (
+    props.userLocation &&
+    Number.isFinite(Number(props.userLocation.lat)) &&
+    Number.isFinite(Number(props.userLocation.lng))
+  ) {
+    points.push([Number(props.userLocation.lat), Number(props.userLocation.lng)])
+  }
 
   if (points.length > 0) {
     map.fitBounds(points, { padding: [32, 32], maxZoom: 14 })

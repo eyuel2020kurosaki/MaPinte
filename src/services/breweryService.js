@@ -29,6 +29,6 @@ export async function searchBreweries(query, params = {}) {
  * @returns {Promise<Object>} La brasserie
  */
 export async function getBreweryById(id) {
-  const response = await api.get(`/${id}`)
+  const response = await api.get(`/${encodeURIComponent(id)}`)
   return response.data
 }

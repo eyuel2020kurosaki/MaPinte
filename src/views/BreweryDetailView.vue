@@ -17,23 +17,41 @@ const error = ref(null)
 // false si la brasserie n'existe pas (inutile de réessayer)
 const canRetry = ref(true)
 
+// Numéro de la dernière requête : ignore les réponses arrivées dans le désordre
+let lastRequestId = 0
+
 // Charge la brasserie correspondant à route.params.id
 async function loadBrewery() {
+  const id = route.params.id
+  if (!id) return
+
+  const requestId = ++lastRequestId
   isLoading.value = true
   error.value = null
   canRetry.value = true
   brewery.value = null
   try {
-    brewery.value = await getBreweryById(route.params.id)
-    document.title = `${brewery.value.name} · MaPinte`
+    const data = await getBreweryById(id)
+    if (requestId !== lastRequestId) return
+    if (!data || !data.id) {
+      canRetry.value = false
+      error.value = 'Cette brasserie est introuvable.'
+      document.title = 'Brasserie introuvable · MaPinte'
+      return
+    }
+    brewery.value = data
+    document.title = `${data.name} · MaPinte`
   } catch (err) {
-    canRetry.value = err.response?.status !== 404
-    error.value =
-      err.response?.status === 404
-        ? 'Cette brasserie est introuvable.'
-        : 'Impossible de charger la brasserie. Vérifiez votre connexion.'
+    if (requestId !== lastRequestId) return
+    const status = err.response?.status
+    const isNotFound = status === 404 || status === 400
+    canRetry.value = !isNotFound
+    error.value = isNotFound
+      ? 'Cette brasserie est introuvable.'
+      : 'Impossible de charger la brasserie. Vérifiez votre connexion.'
+    document.title = isNotFound ? 'Brasserie introuvable · MaPinte' : 'Erreur · MaPinte'
   } finally {
-    isLoading.value = false
+    if (requestId === lastRequestId) isLoading.value = false
   }
 }
 
