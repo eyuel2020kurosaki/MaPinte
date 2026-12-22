@@ -76,11 +76,14 @@ src/
 ├── router/index.js            # Routes : / (home), /brewery/:id, /about, 404 (catch-all)
 ├── services/
 │   ├── api.js                 # Instance Axios, baseURL https://api.openbrewerydb.org/v1/breweries
-│   └── breweryService.js      # getBreweries(params), searchBreweries(query, params), getBreweryById(id)
+│   └── breweryService.js      # getBreweries, searchBreweries, getBreweryById, getBreweryMeta
 ├── composables/
 │   └── useGeolocation.js      # GPS navigateur + calcul distance Haversine en km
+├── stores/
+│   └── useBreweryStore.js     # Store Pinia : brasseries, filtres, tri, page, favoris, position
 ├── utils/
-│   └── breweryTypes.js        # Libellés et tons de couleur des badges de brasseries
+│   ├── breweryTypes.js        # Tons de couleur des badges de brasseries
+│   └── breweryImages.js       # Photo d'illustration selon le type de brasserie
 ├── views/
 │   ├── HomeView.vue           # Catalogue : recherche, chargement, erreur, liste, carte, pagination
 │   ├── BreweryDetailView.vue  # Fiche détaillée d'une brasserie + lien Google Maps
@@ -90,6 +93,9 @@ src/
 │   ├── Navbar.vue             # Liens Catalogue / À propos (classe is-active)
 │   ├── Footer.vue
 │   ├── SearchBar.vue          # v-model + événement search (debounce 350 ms)
+│   ├── FilterPanel.vue        # Filtres Type / Pays / Ville, « Ma position actuelle », Réinitialiser
+│   ├── SortSelector.vue       # Tri : pertinence, nom A-Z / Z-A, distance
+│   ├── FavoriteButton.vue     # Bouton cœur ajouter / retirer des favoris
 │   ├── BreweryList.vue        # Grille 2 colonnes (1 sur mobile) de BreweryCard
 │   ├── BreweryCard.vue        # Une brasserie : badge, distance, nom, lieu, adresse, bouton VOIR
 │   ├── BreweryMap.vue         # Carte Leaflet (OpenStreetMap, marqueurs, popups, position GPS)
@@ -97,7 +103,6 @@ src/
 │   ├── Pagination.vue         # Boutons Précédent / Suivant + numéro de page
 │   ├── Loader.vue
 │   └── ErrorBanner.vue
-└── stores/counter.js          # Exemple du template Vue, sera remplacé par le store du Sprint 4
 ```
 
 ## Composants réutilisables
@@ -108,6 +113,7 @@ src/
 | `BreweryList`   | `breweries` (Array, requis), `userLocation` (Object, optionnel) | —                     |
 | `BreweryMap`    | `breweries` (Array), `userLocation` (Object, optionnel)         | —                     |
 | `CategoryBadge` | `type` (String)                                                 | —                     |
+| `FavoriteButton`| `brewery` (Object, requis)                                      | —                     |
 | `SearchBar`     | `v-model` (String)                                              | `search(query)`       |
 | `Pagination`    | `currentPage` (Number, requis), `hasNextPage` (Boolean)         | `change-page(page)`   |
 | `Loader`        | `message` (String)                                              | —                     |

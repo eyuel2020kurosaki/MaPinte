@@ -95,7 +95,7 @@ const formattedDistance = computed(() =>
     </div>
 
     <RouterLink
-      :to="`/brewery/${brewery.id}`"
+      :to="{ name: 'brewery-detail', params: { id: brewery.id } }"
       class="brewery-card__cta bouton-biere"
       :aria-label="`Voir la fiche de ${brewery.name}`"
     >

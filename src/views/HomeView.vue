@@ -377,6 +377,8 @@ onMounted(() => {
 
   .home__map {
     height: calc(100vh - 220px);
+    /* dvh : hauteur réellement visible sur mobile (barre d'adresse comprise) */
+    height: calc(100dvh - 220px);
     min-height: 360px;
   }
 }
