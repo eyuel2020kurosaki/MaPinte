@@ -1,5 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -- nom imposé par le planning (Pagination.vue) -->
 <script setup>
+import { animationsActives } from '@/composables/useAnimations.js'
+
 const props = defineProps({
   /** Numéro de la page affichée (commence à 1) */
   currentPage: {
@@ -19,9 +21,8 @@ function goTo(page) {
   if (page < 1 || page === props.currentPage) return
   emit('change-page', page)
   // Remonte en haut de page pour afficher le début des nouveaux résultats
-  // (d'un coup si l'utilisateur a demandé de réduire les animations dans son système)
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+  // (d'un coup si les animations sont coupées)
+  window.scrollTo({ top: 0, behavior: animationsActives.value ? 'smooth' : 'auto' })
 }
 </script>
 
@@ -29,7 +30,7 @@ function goTo(page) {
   <nav class="pagination" aria-label="Pagination">
     <button
       type="button"
-      class="pagination__btn"
+      class="pagination__btn bouton-biere"
       :disabled="currentPage <= 1"
       @click="goTo(currentPage - 1)"
     >
@@ -40,7 +41,7 @@ function goTo(page) {
 
     <button
       type="button"
-      class="pagination__btn"
+      class="pagination__btn bouton-biere"
       :disabled="!hasNextPage"
       @click="goTo(currentPage + 1)"
     >
@@ -70,10 +71,6 @@ function goTo(page) {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-}
-
-.pagination__btn:hover:not(:disabled) {
-  background: #e2e8f0;
 }
 
 .pagination__btn:disabled {

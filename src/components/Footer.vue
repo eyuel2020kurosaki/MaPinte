@@ -12,7 +12,11 @@ const year = new Date().getFullYear()
       </p>
       <p class="footer__meta">
         Données :
-        <a href="https://www.openbrewerydb.org/" target="_blank" rel="noopener noreferrer"
+        <a
+          class="bouton-biere"
+          href="https://www.openbrewerydb.org/"
+          target="_blank"
+          rel="noopener noreferrer"
           >Open Brewery DB</a
         >
         · © {{ year }} MaPinte · CPNV SI-CA2a

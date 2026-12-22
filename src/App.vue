@@ -2,54 +2,24 @@
 import { RouterView } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
+import RideauBiere from '@/components/RideauBiere.vue'
 </script>
 
 <template>
   <div class="app">
     <Navbar />
-    <!-- Transition ajoute les classes page-enter-… et page-leave-… à chaque changement de page -->
+    <!-- La page change derrière le rideau de bière (router/index.js) ; ce fondu sert quand il est coupé -->
     <RouterView v-slot="{ Component }">
       <Transition name="page">
         <component :is="Component" />
       </Transition>
     </RouterView>
     <Footer />
+    <RideauBiere />
   </div>
 </template>
 
 <style>
-/* Animations (US-4.1) : durées et courbe partagées par tous les composants */
-:root {
-  --anim-rapide: 150ms; /* survol et appui */
-  --anim-normale: 250ms; /* apparition d'une page, d'une carte, d'un menu */
-  --anim-decalage: 60ms; /* petit retard d'une carte sur sa voisine */
-  --anim-courbe: cubic-bezier(0.2, 0, 0, 1); /* accélère vite, puis ralentit en douceur */
-}
-
-/* Réglage système « réduire les animations » : ces durées tombent à zéro, tout est instantané */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --anim-rapide: 0s;
-    --anim-normale: 0s;
-    --anim-decalage: 0s;
-  }
-}
-
-/* Ouverture du menu et des filtres sur mobile : fondu et petit glissement vers le bas */
-@keyframes anim-ouverture {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-
-/* Contenu affiché après un chargement : simple fondu */
-@keyframes anim-fondu {
-  from {
-    opacity: 0;
-  }
-}
-
 *,
 *::before,
 *::after {
@@ -86,35 +56,16 @@ h1 {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow-x: clip; /* la bière de l'accueil va d'un bord à l'autre de l'écran */
 }
 
-/* Survol des boutons et des liens : la couleur change en douceur.
-   :where() a une priorité nulle, chaque composant peut donc garder son propre réglage. */
-:where(a, button) {
-  transition:
-    background-color var(--anim-rapide) ease,
-    border-color var(--anim-rapide) ease,
-    color var(--anim-rapide) ease,
-    transform var(--anim-rapide) ease;
-}
-
-/* Appui : le bouton s'enfonce légèrement */
-@media (prefers-reduced-motion: no-preference) {
-  :where(a, button:enabled):active {
-    transform: scale(0.97);
-  }
-}
-
-/* Changement de page : la nouvelle page apparaît en fondu, l'ancienne est retirée tout de suite */
+/* Changement de page : fondu de la nouvelle page, l'ancienne est retirée tout de suite */
 .page-enter-active {
-  transition:
-    opacity var(--anim-normale) var(--anim-courbe),
-    transform var(--anim-normale) var(--anim-courbe);
+  transition: opacity 200ms ease;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
 }
 
 /* !important : les pages À propos et 404 ont leur propre display (flex) */

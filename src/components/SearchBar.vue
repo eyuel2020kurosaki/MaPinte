@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
   background-color: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 4px;
-  transition: background-color var(--anim-rapide) ease;
+  transition: background-color 200ms ease;
 }
 
 /* Fond blanc quand on est dans la barre */
@@ -141,8 +141,8 @@ onBeforeUnmount(() => {
   line-height: 1;
   cursor: pointer;
   transition:
-    background-color var(--anim-rapide) ease,
-    color var(--anim-rapide) ease;
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 .clear-btn:hover {

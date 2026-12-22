@@ -29,7 +29,7 @@ function optionLabel(option) {
 </script>
 
 <template>
-  <label class="sort-selector">
+  <label class="sort-selector bouton-biere">
     <span class="sort-selector__label">Trier par :</span>
     <select v-model="selected" class="sort-selector__select">
       <option
@@ -50,6 +50,11 @@ function optionLabel(option) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f1f5f9;
   color: #0b1527;
   font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
   font-size: 0.75rem;
@@ -58,15 +63,12 @@ function optionLabel(option) {
 .sort-selector__label {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #475569;
 }
 
 .sort-selector__select {
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  background: #f1f5f9;
+  height: 100%;
+  border: none;
+  background: transparent;
   color: inherit;
   font: inherit;
   font-weight: 600;

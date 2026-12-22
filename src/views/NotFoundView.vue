@@ -12,7 +12,7 @@ import { RouterLink } from 'vue-router'
     </p>
 
     <!-- Bouton de retour à l'accueil -->
-    <RouterLink to="/" class="not-found__back">← Retour à l'accueil</RouterLink>
+    <RouterLink to="/" class="not-found__back bouton-biere">← Retour à l'accueil</RouterLink>
   </main>
 </template>
 
@@ -56,9 +56,5 @@ import { RouterLink } from 'vue-router'
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.not-found__back:hover {
-  background: #1e2a44;
 }
 </style>

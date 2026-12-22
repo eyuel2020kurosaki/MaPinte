@@ -82,7 +82,7 @@ async function locateMe() {
     <!-- Bouton « Filtres » : visible seulement sur mobile (US-3.3) -->
     <button
       type="button"
-      class="filter-panel__button filter-panel__toggle"
+      class="filter-panel__button bouton-biere filter-panel__toggle"
       :aria-expanded="filtresOuverts"
       aria-controls="filter-panel-controls"
       @click="basculerFiltres"
@@ -98,7 +98,7 @@ async function locateMe() {
       role="group"
       aria-label="Filtres"
     >
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Type :</span>
         <select v-model="type" class="filter-panel__select">
           <option value="">Tous</option>
@@ -108,7 +108,7 @@ async function locateMe() {
         </select>
       </label>
 
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Pays :</span>
         <select v-model="country" class="filter-panel__select">
           <option value="">Tous</option>
@@ -118,7 +118,7 @@ async function locateMe() {
         </select>
       </label>
 
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Ville :</span>
         <select v-model="city" class="filter-panel__select">
           <option value="">Toutes</option>
@@ -130,7 +130,7 @@ async function locateMe() {
 
       <button
         type="button"
-        class="filter-panel__button filter-panel__button--primary"
+        class="filter-panel__button bouton-biere filter-panel__button--primary"
         :disabled="isLocating"
         @click="locateMe"
       >
@@ -142,9 +142,10 @@ async function locateMe() {
         {{ isLocating ? 'Localisation…' : 'Ma position actuelle' }}
       </button>
 
-      <button type="button" class="filter-panel__button" @click="store.resetFilters()">
+      <button type="button" class="filter-panel__button bouton-biere" @click="store.resetFilters()">
         Réinitialiser
       </button>
+      <span class="filter-panel__ecume mousse mousse--pendue" aria-hidden="true"></span>
     </div>
 
     <p v-if="geoError" class="filter-panel__error" role="status">{{ geoError }}</p>
@@ -198,7 +199,6 @@ async function locateMe() {
   margin-right: 6px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #475569;
 }
 
 .filter-panel__select {
@@ -234,17 +234,9 @@ async function locateMe() {
   cursor: pointer;
 }
 
-.filter-panel__button:hover {
-  background: #f1f5f9;
-}
-
 .filter-panel__button--primary {
   background: #0b1527;
   color: #ffffff;
-}
-
-.filter-panel__button--primary:hover {
-  background: #1e2a44;
 }
 
 .filter-panel__button:disabled {
@@ -269,7 +261,8 @@ async function locateMe() {
 }
 
 /* Bouton « Filtres » : caché sur grand écran (US-3.3) */
-.filter-panel__toggle {
+.filter-panel__toggle,
+.filter-panel__ecume {
   display: none;
 }
 
@@ -282,18 +275,36 @@ async function locateMe() {
     width: 100%;
   }
 
-  /* Filtres cachés par défaut, puis empilés en colonne */
-  .filter-panel__controls {
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 8px;
+  .filter-panel {
+    position: relative;
   }
 
-  /* Filtres ouverts : ils apparaissent en glissant sous le bouton */
+  /* Fermés : cachés à la vue et au clavier. Ils s'ouvrent par-dessus la liste, qui ne bouge pas. */
+  .filter-panel__controls {
+    visibility: hidden;
+    position: absolute;
+    inset: calc(100% - 4px) 0 auto;
+    z-index: 2;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 12px 16px;
+    background: #fff5dc;
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path 380ms cubic-bezier(0.6, 0, 0.8, 0.4),
+      visibility 0s 380ms;
+  }
+
+  /* Ouverts : ils coulent de sous le bouton, avec un bord de mousse */
   .filter-panel__controls--ouvert {
-    display: flex;
-    animation: anim-ouverture var(--anim-normale) var(--anim-courbe);
+    visibility: visible;
+    clip-path: inset(0 0 -40px);
+    transition: clip-path 600ms var(--verse);
+  }
+
+  .filter-panel__ecume {
+    --mousse-h: 36px;
+    display: block;
   }
 
   /* Chaque filtre et bouton prend toute la largeur */
