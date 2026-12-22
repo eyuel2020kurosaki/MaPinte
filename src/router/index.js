@@ -21,25 +21,30 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView,
+      meta: { title: 'Catalogue des brasseries' },
     },
     {
       // Fiche détaillée d'une brasserie (id transmis en prop au composant)
+      // Le titre est remplacé par le nom de la brasserie une fois chargée (BreweryDetailView)
       path: '/brewery/:id',
       name: 'brewery-detail',
       component: () => import('../views/BreweryDetailView.vue'),
       props: true,
+      meta: { title: 'Brasserie' },
     },
     {
       // Lien « À propos » de la Navbar
       path: '/about',
       name: 'about',
       component: () => import('../views/AboutView.vue'),
+      meta: { title: 'À propos' },
     },
     {
       // Route catch-all pour les URLs inconnues (404)
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('../views/NotFoundView.vue'),
+      meta: { title: 'Page introuvable' },
     },
   ],
 })
@@ -51,6 +56,10 @@ router.beforeResolve(async (to, from) => {
 })
 
 router.afterEach((to, from, echec) => {
+  // Titre de l'onglet à chaque changement de page, sinon il garde celui de la page précédente
+  // (ex. le nom d'une brasserie après le retour au catalogue)
+  if (!echec) document.title = to.meta.title ? `${to.meta.title} · MaPinte` : 'MaPinte'
+
   // Un autre clic a pris le relais : le rideau reste en place pour lui
   if (!isNavigationFailure(echec, NavigationFailureType.cancelled)) decouvrirEcran()
 })
