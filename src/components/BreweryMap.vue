@@ -4,11 +4,9 @@ import { useRouter } from 'vue-router'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-// Avec Vite, les images de l'icône par défaut de Leaflet ne sont pas trouvées :
-// on les importe explicitement pour que les marqueurs s'affichent.
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+// Marqueur dessiné pour MaPinte : une goutte de bière avec sa mousse
+import marqueur from '@/assets/images/marqueur.svg'
+import { attenteRideau } from '@/composables/useRideau.js'
 
 const props = defineProps({
   // Brasseries à afficher (format Open Brewery DB : latitude / longitude en string)
@@ -28,13 +26,11 @@ const DEFAULT_CENTER = [46.8, 8.2]
 const DEFAULT_ZOOM = 7
 
 const breweryIcon = L.icon({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
+  iconUrl: marqueur,
+  iconSize: [34, 46],
+  iconAnchor: [17, 45],
+  popupAnchor: [0, -40],
+  className: 'marqueur',
 })
 
 const router = useRouter()
@@ -84,14 +80,17 @@ function getLatLng(brewery) {
 function updateBreweryMarkers() {
   if (!map) return
   breweriesLayer.clearLayers()
+  const attente = attenteRideau()
 
   const points = []
   for (const brewery of props.breweries) {
     const latLng = getLatLng(brewery)
     if (!latLng) continue
-    L.marker(latLng, { icon: breweryIcon, title: brewery.name })
+    const marker = L.marker(latLng, { icon: breweryIcon, title: brewery.name })
       .bindPopup(popupContent(brewery))
       .addTo(breweriesLayer)
+    // Les marqueurs tombent un par un
+    marker.getElement().style.animationDelay = `${attente + points.length * 70}ms`
     points.push(latLng)
   }
 
@@ -212,5 +211,34 @@ watch(
   /* Leaflet donne un z-index de 1000 à ses boutons : on garde ces couches dans la carte,
      sinon elles passent par-dessus la barre du haut et le menu mobile */
   isolation: isolate;
+}
+
+/* Leaflet place les marqueurs avec transform : la chute utilise translate et scale */
+.brewery-map :deep(.marqueur) {
+  transform-origin: 50% 100%;
+  animation: tomber 700ms backwards;
+}
+
+@keyframes tomber {
+  from {
+    opacity: 0;
+    translate: 0 -420px;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    translate: 0 0;
+    scale: 1.35 0.6;
+  }
+  75% {
+    translate: 0 -22px;
+    scale: 0.92 1.1;
+  }
+  90% {
+    translate: 0 0;
+    scale: 1.1 0.9;
+  }
 }
 </style>

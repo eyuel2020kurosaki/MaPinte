@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import BiereLiquide from '@/components/BiereLiquide.vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
 // Bouton cœur pour ajouter/retirer des favoris (US-3.1)
 import FavoriteButton from '@/components/FavoriteButton.vue'
@@ -47,6 +48,9 @@ const formattedDistance = computed(() =>
 
 <template>
   <article class="brewery-card">
+    <!-- Bière qui remplit la carte au survol ; ce cadre coupe ce qui dépasse, pas la carte (cœur) -->
+    <div class="brewery-card__verre"><BiereLiquide /></div>
+
     <header class="brewery-card__top">
       <CategoryBadge :type="brewery.brewery_type" />
       <!-- À droite : distance (si connue) puis bouton favori -->
@@ -92,7 +96,7 @@ const formattedDistance = computed(() =>
 
     <RouterLink
       :to="`/brewery/${brewery.id}`"
-      class="brewery-card__cta"
+      class="brewery-card__cta bouton-biere"
       :aria-label="`Voir la fiche de ${brewery.name}`"
     >
       Voir
@@ -111,9 +115,10 @@ const formattedDistance = computed(() =>
     Roboto,
     sans-serif;
   --card-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
-  --card-shadow-up: 0 4px 8px rgba(15, 23, 42, 0.08), 0 16px 32px rgba(15, 23, 42, 0.12);
+  --card-shadow-up: 0 6px 12px rgba(15, 23, 42, 0.1), 0 20px 40px rgba(15, 23, 42, 0.18);
 
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -127,21 +132,80 @@ const formattedDistance = computed(() =>
     0 1px 2px rgba(15, 23, 42, 0.06),
     0 4px 16px rgba(15, 23, 42, 0.04);
   transition:
-    box-shadow var(--anim-normale) var(--anim-courbe),
-    transform var(--anim-normale) var(--anim-courbe);
+    box-shadow 300ms ease,
+    translate 500ms var(--rebond),
+    scale 500ms var(--rebond);
 }
 
-/* Élévation au clavier : le bouton Voir ou le cœur de la carte a le focus */
+/* Pas encore servie : v-servir pose data-servi quand la carte entre dans l'écran */
+[data-animations='oui'] .brewery-card:not([data-servi]) {
+  opacity: 0;
+}
+
+.brewery-card[data-servi] {
+  animation: servir 750ms var(--retard) ease-out backwards;
+}
+
+/* Verre vide : la bière attend sous la carte */
+.brewery-card__verre {
+  --mousse-h: 78px;
+  --biere-fond: #cf8114; /* fond clair : le texte de la carte reste lisible */
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.brewery-card__verre .biere {
+  visibility: hidden; /* vide, il ne calcule aucune bulle */
+  opacity: var(--biere-cachee);
+  translate: 0 var(--biere-bas);
+  transition:
+    translate 700ms var(--verse),
+    opacity 200ms ease,
+    visibility 0s 700ms;
+}
+
+/* Remplie : au clavier (bouton Voir ou cœur) puis, plus bas, à la souris */
 .brewery-card:has(:focus-visible) {
-  transform: translateY(-4px);
+  --card-muted: var(--encre);
+  z-index: 1;
+  translate: 0 var(--carte-monte);
+  scale: var(--carte-zoom);
   box-shadow: var(--card-shadow-up);
 }
 
-/* Élévation à la souris (pas au doigt : la carte resterait soulevée après avoir touché l'écran) */
+.brewery-card:has(:focus-visible) .biere {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+.brewery-card:has(:focus-visible) .brewery-card__photo {
+  scale: var(--photo-zoom);
+}
+
+/* Pas au doigt : la carte resterait remplie après avoir touché l'écran */
 @media (hover: hover) {
   .brewery-card:hover {
-    transform: translateY(-4px);
+    --card-muted: var(--encre);
+    z-index: 1;
+    translate: 0 var(--carte-monte);
+    scale: var(--carte-zoom);
     box-shadow: var(--card-shadow-up);
+  }
+
+  .brewery-card:hover .biere {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  .brewery-card:hover .brewery-card__photo {
+    scale: var(--photo-zoom);
   }
 
   /* Bande invisible sous la carte soulevée : sans elle, la carte tremble quand la souris
@@ -152,7 +216,7 @@ const formattedDistance = computed(() =>
     top: 100%;
     left: 0;
     right: 0;
-    height: 5px;
+    height: 18px;
   }
 }
 
@@ -192,7 +256,56 @@ const formattedDistance = computed(() =>
 .brewery-card__visual {
   aspect-ratio: 16 / 9;
   border-radius: 8px;
+  position: relative;
   overflow: hidden;
+}
+
+/* La photo est servie comme un verre : la bière monte devant, puis s'éclaircit */
+.brewery-card__visual::after {
+  --mousse-h: 46px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--mousse) 0 0 / auto var(--mousse-h) repeat-x,
+    var(--bulles) 0 0 / 150px,
+    linear-gradient(#f3b02a, #c9780f) 0 calc(var(--mousse-h) * 0.6) / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+[data-servi] .brewery-card__visual::after {
+  animation: photo-biere 1.3s calc(var(--retard) + 250ms) both;
+}
+
+[data-servi] .brewery-card__photo {
+  animation: photo-visible 1.3s calc(var(--retard) + 250ms) backwards;
+}
+
+@keyframes photo-biere {
+  from {
+    opacity: 1;
+    translate: 0 105%;
+    animation-timing-function: var(--verse);
+  }
+  60%,
+  70% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes photo-visible {
+  from,
+  60% {
+    opacity: 0;
+  }
+  61% {
+    opacity: 1;
+  }
 }
 
 .brewery-card__photo {
@@ -200,6 +313,7 @@ const formattedDistance = computed(() =>
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: scale 700ms var(--verse);
 }
 
 /* Fond de repli : visible pendant le chargement ou si la photo ne se charge pas */
@@ -259,9 +373,10 @@ const formattedDistance = computed(() =>
 .brewery-card__cta {
   align-self: flex-start;
   margin-top: 4px;
-  padding: 8px 20px;
+  padding: 6px 18px;
   border-radius: 4px;
   background: var(--card-ink);
+  border: 2px solid var(--card-ink);
   color: #ffffff;
   font-family: var(--card-mono);
   font-size: 0.8125rem;
@@ -269,18 +384,5 @@ const formattedDistance = computed(() =>
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-}
-
-.brewery-card__cta:hover {
-  background: #1e2a44;
-}
-
-/* Animations réduites : l'ombre change, mais la carte ne bouge pas */
-@media (prefers-reduced-motion: reduce) {
-  .brewery-card,
-  .brewery-card:hover,
-  .brewery-card:has(:focus-visible) {
-    transform: none;
-  }
 }
 </style>

@@ -36,14 +36,18 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
       </ul>
       <p>
         Données :
-        <a href="https://www.openbrewerydb.org/" target="_blank" rel="noopener noreferrer"
+        <a
+          class="bouton-biere"
+          href="https://www.openbrewerydb.org/"
+          target="_blank"
+          rel="noopener noreferrer"
           >Open Brewery DB</a
         >
         (API publique et gratuite).
       </p>
     </section>
 
-    <RouterLink to="/" class="about__back">← Retour au catalogue</RouterLink>
+    <RouterLink to="/" class="about__back bouton-biere">← Retour au catalogue</RouterLink>
   </main>
 </template>
 
@@ -119,9 +123,5 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
   color: #ffffff !important;
   text-decoration: none;
   font-size: 0.875rem;
-}
-
-.about__back:hover {
-  background: #1e2a44;
 }
 </style>

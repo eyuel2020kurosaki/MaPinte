@@ -1,5 +1,12 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  isNavigationFailure,
+  NavigationFailureType,
+  START_LOCATION,
+} from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import { couvrirEcran, decouvrirEcran } from '../composables/useRideau.js'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,6 +42,17 @@ const router = createRouter({
       component: () => import('../views/NotFoundView.vue'),
     },
   ],
+})
+
+// Changement de page (US-4.1) : la bière couvre l'écran, la page change derrière, la bière repart.
+// Le retour en haut (scrollBehavior) se fait donc sans qu'on le voie.
+router.beforeResolve(async (to, from) => {
+  if (from !== START_LOCATION) await couvrirEcran()
+})
+
+router.afterEach((to, from, echec) => {
+  // Un autre clic a pris le relais : le rideau reste en place pour lui
+  if (!isNavigationFailure(echec, NavigationFailureType.cancelled)) decouvrirEcran()
 })
 
 export default router

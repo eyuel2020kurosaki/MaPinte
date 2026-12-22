@@ -84,7 +84,7 @@ const websiteLabel = computed(() =>
 
 <template>
   <main class="detail">
-    <RouterLink to="/" class="detail__back">← Retour au catalogue</RouterLink>
+    <RouterLink to="/" class="detail__back bouton-biere">← Retour au catalogue</RouterLink>
 
     <Loader v-if="isLoading" message="Chargement de la brasserie…" />
     <ErrorBanner v-else-if="error" :message="error" :retryable="canRetry" @retry="loadBrewery" />
@@ -107,7 +107,9 @@ const websiteLabel = computed(() =>
           <div class="detail__row">
             <dt>Téléphone</dt>
             <dd>
-              <a v-if="brewery.phone" :href="`tel:${brewery.phone}`">{{ brewery.phone }}</a>
+              <a v-if="brewery.phone" class="bouton-biere" :href="`tel:${brewery.phone}`">{{
+                brewery.phone
+              }}</a>
               <span v-else class="detail__empty">Non renseigné</span>
             </dd>
           </div>
@@ -116,6 +118,7 @@ const websiteLabel = computed(() =>
             <dd>
               <a
                 v-if="brewery.website_url"
+                class="bouton-biere"
                 :href="brewery.website_url"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -137,7 +140,12 @@ const websiteLabel = computed(() =>
         <p>
           {{ brewery.city }}<template v-if="brewery.country">, {{ brewery.country }}</template>
         </p>
-        <a :href="mapsUrl" target="_blank" rel="noopener noreferrer" class="detail__map-btn">
+        <a
+          :href="mapsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="detail__map-btn bouton-biere"
+        >
           Voir sur Google Maps
         </a>
       </aside>
@@ -167,16 +175,12 @@ const websiteLabel = computed(() =>
   text-decoration: none;
 }
 
-.detail__back:hover {
-  background: #1e2a44;
-}
-
 /* Desktop : deux colonnes (informations à gauche, carte à droite) */
 .detail__card {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 24px;
-  animation: anim-fondu var(--anim-normale) var(--anim-courbe);
+  animation: servir 750ms ease-out;
 }
 
 .detail__info,
@@ -265,10 +269,6 @@ const websiteLabel = computed(() =>
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
-}
-
-.detail__map-btn:hover {
-  background: #1e293b;
 }
 
 /* Mobile : colonnes empilées */
