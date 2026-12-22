@@ -27,12 +27,13 @@ function fermerMenu() {
       <RouterLink to="/" class="navbar__brand">MAPINTE</RouterLink>
 
       <!-- Bouton burger : visible seulement sur mobile (US-3.3) -->
+      <!-- aria-label : le texte lu par le lecteur d'écran change selon l'état du menu (US-4.1) -->
       <button
         type="button"
         class="navbar__burger"
         :aria-expanded="menuOuvert"
         aria-controls="navbar-liens"
-        aria-label="Ouvrir le menu"
+        :aria-label="menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'"
         @click="basculerMenu"
       >
         <!-- Les 3 traits du burger -->
@@ -43,13 +44,14 @@ function fermerMenu() {
 
       <!-- Liens à droite ; la classe is-active surligne la page en cours -->
       <!-- Sur mobile, la classe navbar__links--ouvert affiche le menu -->
-      <ul
-        id="navbar-liens"
-        class="navbar__links"
-        :class="{ 'navbar__links--ouvert': menuOuvert }"
-      >
+      <ul id="navbar-liens" class="navbar__links" :class="{ 'navbar__links--ouvert': menuOuvert }">
         <li>
-          <RouterLink to="/" class="navbar__link" exact-active-class="is-active" @click="fermerMenu">
+          <RouterLink
+            to="/"
+            class="navbar__link"
+            exact-active-class="is-active"
+            @click="fermerMenu"
+          >
             Catalogue
           </RouterLink>
         </li>
@@ -106,7 +108,7 @@ function fermerMenu() {
 .navbar__link {
   display: inline-block;
   padding: 6px 12px;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 600;
   color: #0f172a;
@@ -122,12 +124,6 @@ function fermerMenu() {
 .navbar__link.is-active {
   background: #0f172a;
   color: #ffffff;
-}
-
-.navbar__link:focus-visible,
-.navbar__brand:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
 }
 
 /* Bouton burger : caché sur grand écran */
@@ -165,11 +161,6 @@ function fermerMenu() {
 
 .navbar__burger[aria-expanded='true'] .navbar__burger-trait:nth-child(3) {
   transform: translateY(-6px) rotate(-45deg);
-}
-
-.navbar__burger:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
 }
 
 /* Mobile (moins de 768 px) : burger visible, liens cachés sous la barre */

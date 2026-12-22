@@ -68,6 +68,20 @@ body {
   background: #ffffff;
 }
 
+/* Contour visible au clavier, le même pour tous les liens, boutons et champs (US-4.1) */
+:focus-visible {
+  outline: 2px solid #0b1527;
+  outline-offset: 2px;
+}
+
+/* Titre principal : même taille et même couleur sur toutes les pages (US-4.1) */
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: #0b1527;
+}
+
 .app {
   display: flex;
   flex-direction: column;

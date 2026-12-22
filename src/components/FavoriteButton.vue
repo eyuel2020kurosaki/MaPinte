@@ -103,12 +103,6 @@ function onClick(event) {
   transform: scale(0.9);
 }
 
-/* Contour visible au clavier (accessibilité) */
-.favorite-btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .favorite-btn:active {
     transform: none;

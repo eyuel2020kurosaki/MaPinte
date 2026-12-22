@@ -167,7 +167,7 @@ async function locateMe() {
   height: 44px;
   padding: 0 32px 0 12px;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #f1f5f9;
   color: #0b1527;
   font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -183,14 +183,14 @@ async function locateMe() {
   top: 50%;
   width: 6px;
   height: 6px;
-  border-right: 1.5px solid #64748b;
-  border-bottom: 1.5px solid #64748b;
+  border-right: 1.5px solid #475569;
+  border-bottom: 1.5px solid #475569;
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
 
 .filter-panel__field:focus-within {
-  outline: 3px solid #b8860b;
+  outline: 2px solid #0b1527;
   outline-offset: 2px;
 }
 
@@ -198,7 +198,7 @@ async function locateMe() {
   margin-right: 6px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: #475569;
 }
 
 .filter-panel__select {
@@ -223,7 +223,7 @@ async function locateMe() {
   height: 44px;
   padding: 0 16px;
   border: 1px solid #0b1527;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #ffffff;
   color: #0b1527;
   font: inherit;
@@ -252,11 +252,6 @@ async function locateMe() {
   cursor: progress;
 }
 
-.filter-panel__button:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
-}
-
 .filter-panel__button svg {
   width: 18px;
   height: 18px;
@@ -269,7 +264,7 @@ async function locateMe() {
 /* Message discret si la géolocalisation est refusée ou indisponible */
 .filter-panel__error {
   margin: 8px 0 0;
-  color: #64748b;
+  color: #475569;
   font-size: 0.875rem;
 }
 

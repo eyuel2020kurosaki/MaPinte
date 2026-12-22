@@ -35,7 +35,7 @@ defineProps({
 
 .loader__message {
   margin: 0;
-  color: #666;
+  color: #475569;
 }
 
 @keyframes spin {

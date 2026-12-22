@@ -1,11 +1,14 @@
 <script setup>
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 
 // Modèle réactif partagé avec le composant parent via v-model
 const searchQuery = defineModel({ type: String, default: '' })
 
 // Événement émis vers le parent une fois le délai de debounce écoulé
 const emit = defineEmits(['search'])
+
+// Le champ de recherche dans la page, pour pouvoir lui redonner le focus (US-4.1)
+const searchInput = ref(null)
 
 // Référence du timer pour annuler l'envoi précédent si l'utilisateur continue de taper
 let debounceTimer = null
@@ -23,6 +26,8 @@ function clearSearch() {
   clearTimeout(debounceTimer)
   searchQuery.value = ''
   emit('search', '')
+  // Le bouton × disparaît : on remet le focus dans le champ pour continuer au clavier (US-4.1)
+  searchInput.value.focus()
 }
 
 // Nettoie le timer si le composant est détruit avant la fin des 350 ms
@@ -51,6 +56,7 @@ onBeforeUnmount(() => {
 
     <!-- Champ de recherche lié au v-model -->
     <input
+      ref="searchInput"
       v-model="searchQuery"
       type="text"
       class="search-input"
@@ -82,25 +88,26 @@ onBeforeUnmount(() => {
   padding: 0 0.875rem;
   background-color: #f1f5f9;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  transition:
-    border-color var(--anim-rapide) ease,
-    box-shadow var(--anim-rapide) ease,
-    background-color var(--anim-rapide) ease;
+  border-radius: 4px;
+  transition: background-color var(--anim-rapide) ease;
 }
 
-/* Mise en évidence de la barre quand le champ a le focus */
+/* Fond blanc quand on est dans la barre */
 .search-bar:focus-within {
   background-color: #ffffff;
-  border-color: #94a3b8;
-  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+}
+
+/* Contour autour de toute la barre quand le champ a le focus (US-4.1) */
+.search-bar:has(.search-input:focus-visible) {
+  outline: 2px solid #0b1527;
+  outline-offset: 2px;
 }
 
 .search-icon {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: #64748b;
+  color: #475569;
 }
 
 .search-input {
@@ -109,12 +116,13 @@ onBeforeUnmount(() => {
   border: none;
   outline: none;
   background: transparent;
+  font-family: inherit; /* même police que le reste du site (US-4.1) */
   font-size: 0.9375rem;
   color: #0f172a;
 }
 
 .search-input::placeholder {
-  color: #64748b;
+  color: #475569;
 }
 
 .clear-btn {
@@ -128,7 +136,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 50%;
   background-color: transparent;
-  color: #64748b;
+  color: #475569;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -140,10 +148,5 @@ onBeforeUnmount(() => {
 .clear-btn:hover {
   background-color: #e2e8f0;
   color: #0f172a;
-}
-
-.clear-btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
 }
 </style>

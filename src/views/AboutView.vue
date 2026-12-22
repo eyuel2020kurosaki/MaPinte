@@ -55,12 +55,8 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px 16px 48px;
+  padding: 32px 16px;
   box-sizing: border-box;
-}
-
-.about h1 {
-  margin: 0;
 }
 
 .about__lead {
@@ -127,10 +123,5 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
 
 .about__back:hover {
   background: #1e2a44;
-}
-
-.about__back:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>
