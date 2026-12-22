@@ -209,5 +209,8 @@ watch(
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
+  /* Leaflet donne un z-index de 1000 à ses boutons : on garde ces couches dans la carte,
+     sinon elles passent par-dessus la barre du haut et le menu mobile */
+  isolation: isolate;
 }
 </style>
