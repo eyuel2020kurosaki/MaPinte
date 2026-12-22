@@ -40,8 +40,12 @@ export function couvrirEcran() {
 // La nouvelle page est en place : la bière sort par le haut
 export async function decouvrirEcran() {
   if (etape.value !== 'monte') return
+  await couverture // jamais avant que l'écran soit couvert
   await nextTick()
-  requestAnimationFrame(() => passerA('part', 200))
+  requestAnimationFrame(() => {
+    // Animations coupées entre-temps : le rideau est déjà rangé
+    if (etape.value === 'monte') passerA('part', 200)
+  })
 }
 
 // Appelé à la fin de chaque animation du rideau, ou quand on coupe les animations

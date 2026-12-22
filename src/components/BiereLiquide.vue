@@ -46,6 +46,7 @@
   animation:
     monter 2.8s linear infinite,
     balancer 1.7s ease-in-out infinite alternate;
+  animation-play-state: var(--biere-etat, running); /* paused : bière cachée, rien à calculer */
 }
 
 .biere__bulles--moyennes {

@@ -53,6 +53,7 @@
   height: 100%;
   background: var(--mousse) 0 0 / auto 100% repeat-x;
   animation: derive 16s linear infinite;
+  animation-play-state: var(--biere-etat, running);
 }
 
 .mousse::before {

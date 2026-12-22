@@ -255,8 +255,12 @@ async function locateMe() {
 
 /* Message discret si la géolocalisation est refusée ou indisponible */
 .filter-panel__error {
+  width: fit-content;
   margin: 8px 0 0;
-  color: #475569;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff5dc; /* fond clair : lisible sur la bière */
+  color: var(--encre);
   font-size: 0.875rem;
 }
 
