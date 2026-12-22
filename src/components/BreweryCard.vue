@@ -111,7 +111,9 @@ const formattedDistance = computed(() =>
     Roboto,
     sans-serif;
   --card-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --card-shadow-up: 0 4px 8px rgba(15, 23, 42, 0.08), 0 16px 32px rgba(15, 23, 42, 0.12);
 
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -125,15 +127,33 @@ const formattedDistance = computed(() =>
     0 1px 2px rgba(15, 23, 42, 0.06),
     0 4px 16px rgba(15, 23, 42, 0.04);
   transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    box-shadow var(--anim-normale) var(--anim-courbe),
+    transform var(--anim-normale) var(--anim-courbe);
 }
 
-.brewery-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgba(15, 23, 42, 0.08),
-    0 12px 28px rgba(15, 23, 42, 0.08);
+/* Élévation au clavier : le bouton Voir ou le cœur de la carte a le focus */
+.brewery-card:has(:focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow-up);
+}
+
+/* Élévation à la souris (pas au doigt : la carte resterait soulevée après avoir touché l'écran) */
+@media (hover: hover) {
+  .brewery-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-up);
+  }
+
+  /* Bande invisible sous la carte soulevée : sans elle, la carte tremble quand la souris
+     est posée tout en bas (la carte monte, quitte la souris, redescend…) */
+  .brewery-card:hover::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 5px;
+  }
 }
 
 .brewery-card__top {
@@ -249,7 +269,6 @@ const formattedDistance = computed(() =>
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 0.15s ease;
 }
 
 .brewery-card__cta:hover {
@@ -261,11 +280,12 @@ const formattedDistance = computed(() =>
   outline-offset: 2px;
 }
 
+/* Animations réduites : l'ombre change, mais la carte ne bouge pas */
 @media (prefers-reduced-motion: reduce) {
   .brewery-card,
-  .brewery-card:hover {
+  .brewery-card:hover,
+  .brewery-card:has(:focus-visible) {
     transform: none;
-    transition: none;
   }
 }
 </style>

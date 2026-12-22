@@ -152,6 +152,7 @@ const websiteLabel = computed(() =>
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 24px;
+  animation: anim-fondu var(--anim-normale) var(--anim-courbe);
 }
 
 .detail__info,
