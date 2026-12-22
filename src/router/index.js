@@ -3,7 +3,8 @@ import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  // Nouvelle page : on repart du haut. Bouton Précédent : on retrouve sa place dans la liste.
+  // Nouvelle page : on repart du haut.
+  // Bouton Précédent : on retrouve sa place, si la liste est encore en mémoire (pas après F5).
   scrollBehavior(to, from, savedPosition) {
     return savedPosition || { top: 0 }
   },
