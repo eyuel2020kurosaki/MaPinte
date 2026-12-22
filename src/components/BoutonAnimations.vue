@@ -43,6 +43,7 @@ import { animationsActives, basculerAnimations } from '@/composables/useAnimatio
 }
 
 .bouton-animations--coupe {
+  margin-right: 8px;
   border: 2px solid var(--encre);
   background: #f5b52e;
   color: var(--encre);

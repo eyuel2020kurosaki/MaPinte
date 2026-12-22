@@ -4,12 +4,10 @@
   --mousse: url('./mousse.svg');
   --bulles: url('./bulles.svg');
   --vague: url('./vague.svg');
-  --mousse-h: 14px; /* épaisseur de la mousse : chaque élément met la sienne */
   --encre: #2b1503; /* texte posé sur la bière */
 
-  /* Réglages quand les animations sont coupées : la bière apparaît en fondu, sur place */
-  --biere-bas: 0%; /* où attend la bière avant de monter */
-  --biere-cachee: 0; /* son opacité pendant ce temps */
+  /* Réglages quand les animations sont coupées : la bière apparaît en fondu */
+  --biere-cachee: 0; /* opacité de la bière qui attend sous un bouton ou une carte */
   --carte-monte: 0px;
   --carte-zoom: 1;
   --photo-zoom: 1;
@@ -20,7 +18,6 @@
 }
 
 :root[data-animations='oui'] {
-  --biere-bas: 105%;
   --biere-cachee: 1;
   --carte-monte: -14px;
   --carte-zoom: 1.03;
@@ -37,7 +34,7 @@
   transition-property: opacity, color, background-color, visibility !important;
 }
 
-/* --- La mousse : deux rangées de bulles qui dérivent en sens contraire --- */
+/* --- La mousse, épaisse de --mousse-h : deux rangées de bulles qui dérivent en sens contraire --- */
 .mousse {
   position: absolute;
   inset: 0 0 auto;
@@ -69,6 +66,7 @@
 .mousse--pendue {
   top: calc(100% - 1px);
   scale: 1 -1;
+  background: linear-gradient(transparent 55%, #fff5dc 72%); /* se fond dans ce qui la porte */
 }
 
 @keyframes derive {
@@ -79,6 +77,7 @@
 
 /* --- Bouton ou lien qui se remplit de bière au survol, au clavier et à l'appui --- */
 .bouton-biere {
+  --mousse-h: 14px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -103,7 +102,7 @@
     var(--bulles) 10px 6px / 90px,
     linear-gradient(#f5b52e, #dd9216) 0 calc(var(--mousse-h) * 0.6) / 100% 100% no-repeat;
   opacity: var(--biere-cachee);
-  translate: 0 var(--biere-bas);
+  translate: 0 105%;
   transition:
     translate 450ms var(--verse),
     opacity 200ms ease;

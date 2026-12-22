@@ -142,7 +142,7 @@ const formattedDistance = computed(() =>
   opacity: 0;
 }
 
-.brewery-card[data-servi] {
+.brewery-card[data-servi=''] {
   animation: servir 750ms var(--retard) ease-out backwards;
 }
 
@@ -160,7 +160,7 @@ const formattedDistance = computed(() =>
 .brewery-card__verre .biere {
   visibility: hidden; /* vide, il ne calcule aucune bulle */
   opacity: var(--biere-cachee);
-  translate: 0 var(--biere-bas);
+  translate: 0 105%;
   transition:
     translate 700ms var(--verse),
     opacity 200ms ease,
@@ -273,11 +273,11 @@ const formattedDistance = computed(() =>
   opacity: 0;
 }
 
-[data-servi] .brewery-card__visual::after {
+[data-servi=''] .brewery-card__visual::after {
   animation: photo-biere 1.3s calc(var(--retard) + 250ms) both;
 }
 
-[data-servi] .brewery-card__photo {
+[data-servi=''] .brewery-card__photo {
   animation: photo-visible 1.3s calc(var(--retard) + 250ms) backwards;
 }
 

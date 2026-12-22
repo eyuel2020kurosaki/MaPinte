@@ -79,7 +79,7 @@ function fermerMenu() {
 <style scoped>
 /* Barre collée en haut de l'écran pendant le défilement */
 .navbar {
-  --mousse-h: 34px;
+  --mousse-h: 42px;
   --creme: #fff5dc; /* couleur de la mousse */
   position: sticky;
   top: 0;
@@ -199,8 +199,9 @@ function fermerMenu() {
     right: 0;
     z-index: -1;
     flex-direction: column;
-    padding: 44px 16px 24px;
+    padding: 44px 16px 36px;
     background:
+      linear-gradient(transparent calc(100% - 30px), var(--creme)),
       var(--bulles) 0 0 / 180px,
       linear-gradient(#f5b52e, #dd9216);
     translate: 0 calc(-100% - 60px);
@@ -216,7 +217,7 @@ function fermerMenu() {
   }
 
   .navbar__ecume {
-    --mousse-h: 46px;
+    --mousse-h: 50px;
     display: block;
   }
 

@@ -59,7 +59,7 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 60px 16px 32px;
   box-sizing: border-box;
 }
 

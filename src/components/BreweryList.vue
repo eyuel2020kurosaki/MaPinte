@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUpdate, onUpdated, ref } from 'vue'
 import BreweryCard from '@/components/BreweryCard.vue'
 import { animationsActives } from '@/composables/useAnimations.js'
 import { calculateDistanceKm } from '@/composables/useGeolocation.js'
@@ -24,34 +24,61 @@ const props = defineProps({
 })
 
 const liste = ref(null)
+let anciennesPlaces = new Map()
+let ancienTri = props.tri
 
-// TransitionGroup fait glisser les cartes vers leur nouvelle place (transform) ;
-// ici on ajoute le saut (translate, scale, rotate), même si l'ordre n'a pas changé.
-watch(
-  () => props.tri,
-  () => {
-    if (!animationsActives.value) return
-    ;[...liste.value.$el.children].forEach((carte, rang) => {
-      const sens = rang % 2 ? 1 : -1
-      carte.animate(
-        [
-          { translate: '0 0', scale: 1, rotate: '0deg', easing: 'ease-out' },
-          {
-            translate: '0 -46px',
-            scale: 1.08,
-            rotate: `${sens * 5}deg`,
-            offset: 0.4,
-            easing: 'ease-in',
-          },
-          { translate: '0 6px', scale: 0.96, rotate: `${sens * -1}deg`, offset: 0.8 },
-          { translate: '0 0', scale: 1, rotate: '0deg' },
-        ],
-        { duration: 850, delay: Math.min(rang, 6) * 45 },
-      )
-    })
-  },
-  { flush: 'post' },
-)
+const cartes = () => [...liste.value.children]
+
+// Tri ou favori retiré : on retient la place de chaque carte avant le changement…
+onBeforeUpdate(() => {
+  anciennesPlaces = new Map(cartes().map((carte) => [carte, carte.getBoundingClientRect()]))
+})
+
+// … puis chaque carte saute de son ancienne place à la nouvelle.
+// Un nouveau tri les fait toutes sauter, même quand l'ordre reste le même (Nom A-Z).
+onUpdated(() => {
+  const nouveauTri = props.tri !== ancienTri
+  ancienTri = props.tri
+  if (!animationsActives.value) return
+
+  cartes().forEach((carte, rang) => {
+    const avant = anciennesPlaces.get(carte)
+    if (!avant) return // carte qui vient d'arriver : v-servir s'en occupe
+    carte.getAnimations().forEach((animation) => animation.cancel())
+    const place = carte.getBoundingClientRect()
+    const dx = avant.left - place.left
+    let dy = avant.top - place.top
+    if (!nouveauTri && !dx && !dy) return
+
+    // Une carte qui arrive de très loin part du bord de l'écran, sinon on ne la verrait pas voler ;
+    // celle qui quitte l'écran s'attarde un peu, et les deux se croisent.
+    const ecran = window.innerHeight
+    const seraVisible = place.top < ecran
+    const etaitVisible = avant.top < ecran
+    // Visible en vol, même si v-servir ne l'a pas encore servie
+    if (seraVisible || etaitVisible) carte.firstElementChild.dataset.servi = 'deja'
+    if (seraVisible) dy = Math.max(-ecran / 2, Math.min(ecran / 2, dy))
+    const milieu = !seraVisible && etaitVisible ? dy + ecran * 0.35 : dy / 2
+    sauter(carte, { dx, dy, milieu, rang })
+  })
+})
+
+function sauter(carte, { dx, dy, milieu, rang }) {
+  const penche = rang % 2 ? 5 : -5
+  carte.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px)`, easing: 'ease-out' },
+      {
+        transform: `translate(${dx / 2}px, ${milieu - 50}px) rotate(${penche}deg) scale(1.08)`,
+        easing: 'ease-in-out',
+        offset: 0.45,
+      },
+      { transform: 'translate(0, 8px) scale(1.02, 0.96)', offset: 0.82 },
+      { transform: 'none' },
+    ],
+    { duration: 850, delay: Math.min(rang, 6) * 45, fill: 'backwards' },
+  )
+}
 
 // Distance en km jusqu'à la brasserie, ou null si pas de position ou pas de coordonnées
 function distanceTo(brewery) {
@@ -66,12 +93,11 @@ function distanceTo(brewery) {
 </script>
 
 <template>
-  <!-- TransitionGroup : lors d'un tri, les cartes glissent vers leur nouvelle place en se croisant -->
-  <TransitionGroup ref="liste" tag="ul" name="carte" class="brewery-list" role="list">
+  <ul ref="liste" class="brewery-list" role="list">
     <li v-for="brewery in breweries" :key="brewery.id" class="brewery-list__item">
       <BreweryCard v-servir :brewery="brewery" :distance="distanceTo(brewery)" />
     </li>
-  </TransitionGroup>
+  </ul>
 </template>
 
 <style scoped>
@@ -87,21 +113,6 @@ function distanceTo(brewery) {
 
 .brewery-list__item {
   min-width: 0;
-}
-
-/* Tri : chaque carte va vers sa nouvelle place, une sur deux passe devant */
-.carte-move {
-  transition: transform 850ms cubic-bezier(0.5, 0, 0.2, 1);
-}
-
-.carte-move:nth-child(even) {
-  position: relative;
-  z-index: 1;
-}
-
-/* Favori retiré : la carte disparaît tout de suite et les autres prennent sa place */
-.carte-leave-active {
-  display: none;
 }
 
 @media (max-width: 640px) {
