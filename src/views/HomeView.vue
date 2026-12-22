@@ -232,6 +232,21 @@ onMounted(() => {
   color: #ffffff;
 }
 
+/* Survol à la souris (US-4.1) */
+@media (hover: hover) {
+  .home__favorites:hover {
+    background: #f1f5f9;
+  }
+
+  .home__favorites--active:hover {
+    background: #1e2a44;
+  }
+
+  .view-toggle__btn:not(.view-toggle__btn--active):hover {
+    background: #e2e8f0;
+  }
+}
+
 /* Cœur rempli quand on affiche les favoris */
 .home__favorites--active svg {
   fill: currentColor;

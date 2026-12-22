@@ -3,6 +3,10 @@ import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // Nouvelle page : on repart du haut. Bouton Précédent : on retrouve sa place dans la liste.
+  scrollBehavior(to, from, savedPosition) {
+    return savedPosition || { top: 0 }
+  },
   routes: [
     {
       // Page d'accueil : catalogue des brasseries

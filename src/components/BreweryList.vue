@@ -28,11 +28,12 @@ function distanceTo(brewery) {
 </script>
 
 <template>
-  <ul class="brewery-list" role="list">
+  <!-- TransitionGroup : les cartes apparaissent en douceur et glissent à leur place lors d'un tri -->
+  <TransitionGroup tag="ul" name="carte" appear class="brewery-list" role="list">
     <li v-for="brewery in breweries" :key="brewery.id" class="brewery-list__item">
       <BreweryCard :brewery="brewery" :distance="distanceTo(brewery)" />
     </li>
-  </ul>
+  </TransitionGroup>
 </template>
 
 <style scoped>
@@ -48,6 +49,33 @@ function distanceTo(brewery) {
 
 .brewery-list__item {
   min-width: 0;
+}
+
+/* Apparition : fondu et légère montée */
+.carte-enter-active {
+  transition:
+    opacity var(--anim-normale) var(--anim-courbe),
+    transform var(--anim-normale) var(--anim-courbe);
+}
+
+/* Une carte sur deux arrive juste après sa voisine */
+.carte-enter-active:nth-child(even) {
+  transition-delay: var(--anim-decalage);
+}
+
+.carte-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Tri : chaque carte glisse vers sa nouvelle place */
+.carte-move {
+  transition: transform var(--anim-normale) var(--anim-courbe);
+}
+
+/* Favori retiré : la carte disparaît tout de suite et les autres prennent sa place */
+.carte-leave-active {
+  display: none;
 }
 
 @media (max-width: 640px) {

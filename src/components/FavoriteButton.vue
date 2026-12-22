@@ -69,21 +69,24 @@ function onClick(event) {
   color: #475569;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+    background-color var(--anim-rapide) ease,
+    color var(--anim-rapide) ease,
+    transform var(--anim-rapide) ease;
 }
 
 .favorite-btn:hover {
   background: #f1f5f9;
 }
 
+/* fill transparent (et non none) : le cœur peut ainsi se remplir en douceur */
 .favorite-btn svg {
   width: 22px;
   height: 22px;
-  fill: none;
+  fill: transparent;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linejoin: round;
+  transition: fill var(--anim-rapide) ease;
 }
 
 /* État favori : cœur rouge rempli */
@@ -107,8 +110,8 @@ function onClick(event) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .favorite-btn {
-    transition: none;
+  .favorite-btn:active {
+    transform: none;
   }
 }
 </style>

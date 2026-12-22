@@ -19,7 +19,9 @@ function goTo(page) {
   if (page < 1 || page === props.currentPage) return
   emit('change-page', page)
   // Remonte en haut de page pour afficher le début des nouveaux résultats
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  // (d'un coup si l'utilisateur a demandé de réduire les animations dans son système)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
 }
 </script>
 

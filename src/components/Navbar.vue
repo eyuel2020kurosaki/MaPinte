@@ -149,6 +149,22 @@ function fermerMenu() {
   display: block;
   height: 2px;
   background: #0f172a;
+  transition:
+    opacity var(--anim-rapide) ease,
+    transform var(--anim-normale) var(--anim-courbe);
+}
+
+/* Menu ouvert : les 3 traits forment une croix (6 px = 4 px d'écart + 2 px d'épaisseur) */
+.navbar__burger[aria-expanded='true'] .navbar__burger-trait:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.navbar__burger[aria-expanded='true'] .navbar__burger-trait:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__burger[aria-expanded='true'] .navbar__burger-trait:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .navbar__burger:focus-visible {
@@ -179,9 +195,10 @@ function fermerMenu() {
     border-bottom: 1px solid rgb(0 0 0 / 0.08);
   }
 
-  /* Menu ouvert : on l'affiche */
+  /* Menu ouvert : il apparaît en glissant depuis la barre */
   .navbar__links--ouvert {
     display: flex;
+    animation: anim-ouverture var(--anim-normale) var(--anim-courbe);
   }
 
   /* Liens plus grands pour le doigt */

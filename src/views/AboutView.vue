@@ -125,6 +125,10 @@ const stack = ['Vue.js 3', 'Vue Router', 'Pinia', 'Axios', 'Open Brewery DB']
   font-size: 0.875rem;
 }
 
+.about__back:hover {
+  background: #1e2a44;
+}
+
 .about__back:focus-visible {
   outline: 3px solid #b8860b;
   outline-offset: 2px;

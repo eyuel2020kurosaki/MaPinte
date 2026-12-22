@@ -295,9 +295,10 @@ async function locateMe() {
     margin-top: 8px;
   }
 
-  /* Filtres ouverts : on les affiche */
+  /* Filtres ouverts : ils apparaissent en glissant sous le bouton */
   .filter-panel__controls--ouvert {
     display: flex;
+    animation: anim-ouverture var(--anim-normale) var(--anim-courbe);
   }
 
   /* Chaque filtre et bouton prend toute la largeur */
