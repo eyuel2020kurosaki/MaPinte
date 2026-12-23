@@ -12,7 +12,7 @@ import { RouterLink } from 'vue-router'
     </p>
 
     <!-- Bouton de retour à l'accueil -->
-    <RouterLink to="/" class="not-found__back">← Retour à l'accueil</RouterLink>
+    <RouterLink to="/" class="not-found__back bouton-biere">← Retour à l'accueil</RouterLink>
   </main>
 </template>
 
@@ -39,13 +39,11 @@ import { RouterLink } from 'vue-router'
 
 .not-found__title {
   margin: 0;
-  font-size: 1.5rem;
-  color: #0b1527;
 }
 
 .not-found__text {
   margin: 0;
-  color: #64748b;
+  color: #475569;
 }
 
 /* Même style que le bouton de retour de la page À propos */
@@ -57,14 +55,6 @@ import { RouterLink } from 'vue-router'
   color: #ffffff;
   text-decoration: none;
   font-size: 0.875rem;
-}
-
-.not-found__back:hover {
-  background: #1e293b;
-}
-
-.not-found__back:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
+  font-weight: 600;
 }
 </style>

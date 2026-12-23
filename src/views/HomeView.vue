@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import BiereLiquide from '@/components/BiereLiquide.vue'
 import Loader from '@/components/Loader.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import SearchBar from '@/components/SearchBar.vue'
@@ -15,7 +16,9 @@ const store = useBreweryStore()
 const {
   breweries,
   sortedBreweries,
+  totalCount,
   filters,
+  sortBy,
   currentPage,
   userLocation,
   isLoading,
@@ -78,34 +81,38 @@ onMounted(() => {
 
 <template>
   <main class="home">
-    <h1>Bienvenue sur Mapinte</h1>
+    <!-- Haut de page : une bière vue de près, avec le titre et la barre d'outils posés dessus -->
+    <div class="home__tete">
+      <div class="home__biere"><BiereLiquide /></div>
+      <h1>Bienvenue sur Mapinte</h1>
 
-    <div class="home__toolbar">
-      <SearchBar v-model="searchQuery" class="home__search" @search="onSearch" />
-      <!-- Filtres Type / Pays / Ville, « Ma position actuelle » et « Réinitialiser » (US-3.2) -->
-      <FilterPanel class="home__filters" />
-      <!-- Filtre Favoris : bouton bascule (aria-pressed), avec le nombre de favoris -->
-      <button
-        type="button"
-        class="home__favorites"
-        :class="{ 'home__favorites--active': filters.favoritesOnly }"
-        :aria-pressed="filters.favoritesOnly"
-        @click="toggleFavoritesOnly"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
-          />
-        </svg>
-        Favoris ({{ favoritesCount }})
-      </button>
+      <div class="home__toolbar">
+        <SearchBar v-model="searchQuery" class="home__search" @search="onSearch" />
+        <!-- Filtres Type / Pays / Ville, « Ma position actuelle » et « Réinitialiser » (US-3.2) -->
+        <FilterPanel class="home__filters" />
+        <!-- Filtre Favoris : bouton bascule (aria-pressed), avec le nombre de favoris -->
+        <button
+          type="button"
+          class="home__favorites bouton-biere"
+          :class="{ 'home__favorites--active': filters.favoritesOnly }"
+          :aria-pressed="filters.favoritesOnly"
+          @click="toggleFavoritesOnly"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+            />
+          </svg>
+          Favoris ({{ favoritesCount }})
+        </button>
+      </div>
     </div>
 
     <!-- Bascule Liste / Carte, visible uniquement sur mobile (US-3.3) -->
     <div class="view-toggle" role="group" aria-label="Mode d'affichage">
       <button
         type="button"
-        class="view-toggle__btn"
+        class="view-toggle__btn bouton-biere"
         :class="{ 'view-toggle__btn--active': mobileView === 'list' }"
         :aria-pressed="mobileView === 'list'"
         @click="showView('list')"
@@ -114,7 +121,7 @@ onMounted(() => {
       </button>
       <button
         type="button"
-        class="view-toggle__btn"
+        class="view-toggle__btn bouton-biere"
         :class="{ 'view-toggle__btn--active': mobileView === 'map' }"
         :aria-pressed="mobileView === 'map'"
         @click="showView('map')"
@@ -150,7 +157,7 @@ onMounted(() => {
           <button
             v-if="filters.query"
             type="button"
-            class="empty-state__reset"
+            class="empty-state__reset bouton-biere"
             @click="resetSearch"
           >
             Effacer la recherche
@@ -160,12 +167,12 @@ onMounted(() => {
         <template v-else>
           <div class="catalogue__header">
             <p class="catalogue__count" role="status">
-              <strong>{{ sortedBreweries.length }}</strong>
-              {{ sortedBreweries.length > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
+              <strong>{{ totalCount.toLocaleString('fr-FR') }}</strong>
+              {{ totalCount > 1 ? 'brasseries trouvées' : 'brasserie trouvée' }}
             </p>
             <SortSelector />
           </div>
-          <BreweryList :breweries="sortedBreweries" :user-location="userLocation" />
+          <BreweryList :breweries="sortedBreweries" :user-location="userLocation" :tri="sortBy" />
           <Pagination
             :current-page="currentPage"
             :has-next-page="hasNextPage"
@@ -183,10 +190,55 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Même largeur et mêmes marges que les autres pages (US-4.1) */
 .home {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 0 16px 32px;
+}
+
+.home__tete {
+  position: relative;
+  isolation: isolate;
+  z-index: 1; /* les filtres ouverts passent devant la liste */
+  padding: 56px 0 24px;
+}
+
+.home__tete h1 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--encre);
+}
+
+/* La bière va d'un bord à l'autre de l'écran ; sa mousse est celle de la barre du haut */
+.home__biere {
+  --mousse-h: 0px;
+  position: absolute;
+  inset: 0 calc(50% - 50vw) -30px;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.home__biere .biere {
+  bottom: 30px;
+}
+
+/* Bord du bas : une vague qui ondule */
+.home__biere::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -600px;
+  right: 0;
+  height: 31px;
+  background: var(--vague) 0 0 / 600px 31px repeat-x;
+  animation: onduler 9s linear infinite;
+}
+
+@keyframes onduler {
+  to {
+    transform: translateX(600px);
+  }
 }
 
 .home__toolbar {
@@ -210,12 +262,14 @@ onMounted(() => {
   height: 44px;
   padding: 0 16px;
   border: 1px solid #0b1527;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #ffffff;
   color: #0b1527;
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -237,11 +291,6 @@ onMounted(() => {
   fill: currentColor;
 }
 
-.home__favorites:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
-}
-
 .home__filters {
   flex: 1 1 auto;
 }
@@ -252,12 +301,12 @@ onMounted(() => {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 24px;
   align-items: start;
-  margin-top: 24px;
+  margin-top: 48px;
 }
 
 .home__map {
   position: sticky;
-  top: 72px;
+  top: 96px;
   height: 600px;
 }
 
@@ -280,25 +329,29 @@ onMounted(() => {
 }
 
 @media (max-width: 767px) {
-  .home {
-    padding: 20px 12px;
+  /* Les filtres s'ouvrent sous toute la barre d'outils (FilterPanel.vue) */
+  .home__toolbar {
+    position: relative;
   }
 
-  .home__search,
+  .home__search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  /* « Filtres » et « Favoris » côte à côte : la barre d'outils reste basse */
   .home__filters,
   .home__favorites {
-    flex-basis: 100%;
-    width: 100%;
-    max-width: none;
+    flex: 1 1 40%;
     justify-content: center;
   }
 
   .view-toggle {
     display: flex;
     gap: 4px;
-    margin-top: 16px;
+    margin-top: 44px;
     padding: 4px;
-    border-radius: 10px;
+    border-radius: 4px;
     background: #f1f5f9;
   }
 
@@ -307,7 +360,7 @@ onMounted(() => {
     min-height: 44px;
     padding: 8px 12px;
     border: none;
-    border-radius: 8px;
+    border-radius: 4px;
     background: transparent;
     color: #475569;
     font: inherit;
@@ -318,11 +371,6 @@ onMounted(() => {
   .view-toggle__btn--active {
     background: #0f172a;
     color: #fff;
-  }
-
-  .view-toggle__btn:focus-visible {
-    outline: 3px solid #b8860b;
-    outline-offset: 2px;
   }
 
   .home__layout {
@@ -337,6 +385,8 @@ onMounted(() => {
 
   .home__map {
     height: calc(100vh - 220px);
+    /* dvh : hauteur réellement visible sur mobile (barre d'adresse comprise) */
+    height: calc(100dvh - 220px);
     min-height: 360px;
   }
 }
@@ -385,27 +435,18 @@ onMounted(() => {
 
 .empty-state__hint {
   margin: 0;
-  color: #64748b;
+  color: #475569;
 }
 
 .empty-state__reset {
   margin-top: 8px;
   padding: 8px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #0f172a;
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.empty-state__reset:hover {
-  background: #1e293b;
-}
-
-.empty-state__reset:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>

@@ -1,0 +1,158 @@
+/* Animations (US-4.1) : la bière et les réglages partagés par tous les composants.
+   Une seule matière (mousse, bulles, or), dessinée ici et reprise à toutes les tailles. */
+:root {
+  --mousse: url('./mousse.svg');
+  --bulles: url('./bulles.svg');
+  --vague: url('./vague.svg');
+  --encre: #2b1503; /* texte posé sur la bière */
+
+  /* Réglages quand les animations sont coupées : la bière apparaît en fondu */
+  --biere-cachee: 0; /* opacité de la bière qui attend sous un bouton ou une carte */
+  --carte-monte: 0px;
+  --carte-zoom: 1;
+  --photo-zoom: 1;
+  --bouton-survol: 1;
+  --bouton-appui: 1;
+  --rebond: cubic-bezier(0.34, 1.8, 0.5, 1); /* dépasse le but puis revient */
+  --verse: cubic-bezier(0.3, 0.7, 0.3, 1); /* liquide qui monte et se calme */
+}
+
+:root[data-animations='oui'] {
+  --biere-cachee: 1;
+  --carte-monte: -14px;
+  --carte-zoom: 1.03;
+  --photo-zoom: 1.12;
+  --bouton-survol: 1.06;
+  --bouton-appui: 0.88;
+}
+
+/* L'interrupteur : coupé, il ne reste que des fondus courts */
+:root[data-animations='non'] *,
+:root[data-animations='non'] *::before,
+:root[data-animations='non'] *::after {
+  animation: none !important;
+  transition-property: opacity, color, background-color, visibility !important;
+}
+
+/* --- La mousse, épaisse de --mousse-h : deux rangées de bulles qui dérivent en sens contraire --- */
+.mousse {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--mousse-h);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mousse::before,
+.mousse::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--mousse-h) * -5);
+  right: 0;
+  height: 100%;
+  background: var(--mousse) 0 0 / auto 100% repeat-x;
+  animation: derive 16s linear infinite;
+  animation-play-state: var(--biere-etat, running);
+}
+
+.mousse::before {
+  top: -9%;
+  background-position-x: calc(var(--mousse-h) * 2.3);
+  animation-direction: reverse;
+  animation-duration: 23s;
+}
+
+/* Mousse accrochée sous un élément : elle déborde vers le bas */
+.mousse--pendue {
+  top: calc(100% - 1px);
+  scale: 1 -1;
+  background: linear-gradient(transparent 55%, #fff5dc 72%); /* se fond dans ce qui la porte */
+}
+
+@keyframes derive {
+  to {
+    transform: translateX(calc(var(--mousse-h) * 5));
+  }
+}
+
+/* --- Bouton ou lien qui se remplit de bière au survol, au clavier et à l'appui --- */
+.bouton-biere {
+  --mousse-h: 14px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip; /* comme hidden, sans décaler le texte autour */
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    scale 500ms var(--rebond);
+}
+
+:where(.bouton-biere) {
+  display: inline-block;
+}
+
+.bouton-biere::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--mousse) 0 0 / auto var(--mousse-h) repeat-x,
+    var(--bulles) 10px 6px / 90px,
+    linear-gradient(#f5b52e, #dd9216) 0 calc(var(--mousse-h) * 0.6) / 100% 100% no-repeat;
+  opacity: var(--biere-cachee);
+  translate: 0 105%;
+  transition:
+    translate 450ms var(--verse),
+    opacity 200ms ease;
+}
+
+.bouton-biere:not(:disabled):is(:focus-visible, :active) {
+  color: var(--encre) !important; /* passe devant la couleur propre à chaque bouton */
+}
+
+.bouton-biere:not(:disabled):is(:focus-visible, :active)::before {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Souris seulement : au doigt, le survol resterait collé après l'appui */
+@media (hover: hover) {
+  .bouton-biere:not(:disabled):hover {
+    color: var(--encre) !important;
+    scale: var(--bouton-survol);
+  }
+
+  .bouton-biere:not(:disabled):hover::before {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.bouton-biere:not(:disabled):active {
+  scale: var(--bouton-appui);
+  transition-duration: 200ms, 200ms, 80ms;
+}
+
+/* --- Une carte ou une fiche est servie : elle monte, dépasse un peu, se pose --- */
+@keyframes servir {
+  from {
+    opacity: 0;
+    translate: 0 130px;
+    scale: 0.85;
+    rotate: -5deg;
+  }
+  55% {
+    opacity: 1;
+    translate: 0 -16px;
+    scale: 1.03;
+    rotate: 1.5deg;
+  }
+  78% {
+    translate: 0 5px;
+    scale: 0.99;
+    rotate: 0deg;
+  }
+}

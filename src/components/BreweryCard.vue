@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import BiereLiquide from '@/components/BiereLiquide.vue'
 import CategoryBadge from '@/components/CategoryBadge.vue'
 // Bouton cœur pour ajouter/retirer des favoris (US-3.1)
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { badgeToneOf } from '@/utils/breweryTypes.js'
+import { breweryImageOf } from '@/utils/breweryImages.js'
 
 const props = defineProps({
   // Objet brasserie tel que renvoyé par l'API Open Brewery DB
@@ -18,7 +20,13 @@ const props = defineProps({
   },
 })
 
-// Couleur du visuel, assortie au badge
+// Photo choisie selon le type (micro, brewpub, regional…), image générique sinon (US-4.1)
+const image = computed(() => breweryImageOf(props.brewery.brewery_type))
+
+// Passe à true si la photo ne se charge pas : on garde alors seulement le fond coloré
+const imageFailed = ref(false)
+
+// Couleur de fond du visuel, assortie au badge (visible tant que la photo n'est pas chargée)
 const badgeTone = computed(() => badgeToneOf(props.brewery.brewery_type))
 
 // « Ville, Pays » en ignorant les champs vides
@@ -40,6 +48,9 @@ const formattedDistance = computed(() =>
 
 <template>
   <article class="brewery-card">
+    <!-- Bière qui remplit la carte au survol ; ce cadre coupe ce qui dépasse, pas la carte (cœur) -->
+    <div class="brewery-card__verre"><BiereLiquide /></div>
+
     <header class="brewery-card__top">
       <CategoryBadge :type="brewery.brewery_type" />
       <!-- À droite : distance (si connue) puis bouton favori -->
@@ -54,21 +65,19 @@ const formattedDistance = computed(() =>
       </div>
     </header>
 
-    <!-- Visuel décoratif : l'API ne fournit pas de photo -->
-    <div
-      class="brewery-card__visual"
-      :class="`brewery-card__visual--${badgeTone}`"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24">
-        <path d="M17 11h1a3 3 0 0 1 0 6h-1" />
-        <path d="M9 12v6" />
-        <path d="M13 12v6" />
-        <path
-          d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"
-        />
-        <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
-      </svg>
+    <!-- Photo d'illustration du type : alt vide car le badge donne déjà cette information -->
+    <div class="brewery-card__visual" :class="`brewery-card__visual--${badgeTone}`">
+      <img
+        v-if="!imageFailed"
+        class="brewery-card__photo"
+        :src="image"
+        alt=""
+        width="800"
+        height="450"
+        loading="lazy"
+        decoding="async"
+        @error="imageFailed = true"
+      />
     </div>
 
     <div class="brewery-card__body">
@@ -86,8 +95,8 @@ const formattedDistance = computed(() =>
     </div>
 
     <RouterLink
-      :to="`/brewery/${brewery.id}`"
-      class="brewery-card__cta"
+      :to="{ name: 'brewery-detail', params: { id: brewery.id } }"
+      class="brewery-card__cta bouton-biere"
       :aria-label="`Voir la fiche de ${brewery.name}`"
     >
       Voir
@@ -106,7 +115,10 @@ const formattedDistance = computed(() =>
     Roboto,
     sans-serif;
   --card-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --card-shadow-up: 0 6px 12px rgba(15, 23, 42, 0.1), 0 20px 40px rgba(15, 23, 42, 0.18);
 
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -120,15 +132,98 @@ const formattedDistance = computed(() =>
     0 1px 2px rgba(15, 23, 42, 0.06),
     0 4px 16px rgba(15, 23, 42, 0.04);
   transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    box-shadow 300ms ease,
+    translate 500ms var(--rebond),
+    scale 500ms var(--rebond);
 }
 
-.brewery-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgba(15, 23, 42, 0.08),
-    0 12px 28px rgba(15, 23, 42, 0.08);
+/* Pas encore servie : v-servir pose data-servi quand la carte entre dans l'écran
+   (à l'impression, toutes les cartes restent visibles) */
+@media screen {
+  [data-animations='oui'] .brewery-card:not([data-servi]) {
+    opacity: 0;
+  }
+}
+
+.brewery-card[data-servi=''] {
+  animation: servir 750ms var(--retard) ease-out backwards;
+}
+
+/* Verre vide : la bière attend sous la carte */
+.brewery-card__verre {
+  --mousse-h: 78px;
+  --biere-fond: #cf8114; /* fond clair : le texte de la carte reste lisible */
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.brewery-card__verre .biere {
+  --biere-etat: paused; /* verre vide : ses bulles sont arrêtées */
+  visibility: hidden;
+  opacity: var(--biere-cachee);
+  translate: 0 105%;
+  transition:
+    translate 700ms var(--verse),
+    opacity 200ms ease,
+    visibility 0s 700ms;
+}
+
+/* Remplie : au clavier (bouton Voir ou cœur) puis, plus bas, à la souris */
+.brewery-card:has(:focus-visible) {
+  --card-muted: var(--encre);
+  z-index: 1;
+  translate: 0 var(--carte-monte);
+  scale: var(--carte-zoom);
+  box-shadow: var(--card-shadow-up);
+}
+
+.brewery-card:has(:focus-visible) .biere {
+  --biere-etat: running;
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+.brewery-card:has(:focus-visible) .brewery-card__photo {
+  scale: var(--photo-zoom);
+}
+
+/* Pas au doigt : la carte resterait remplie après avoir touché l'écran */
+@media (hover: hover) {
+  .brewery-card:hover {
+    --card-muted: var(--encre);
+    z-index: 1;
+    translate: 0 var(--carte-monte);
+    scale: var(--carte-zoom);
+    box-shadow: var(--card-shadow-up);
+  }
+
+  .brewery-card:hover .biere {
+    --biere-etat: running;
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  .brewery-card:hover .brewery-card__photo {
+    scale: var(--photo-zoom);
+  }
+
+  /* Bande invisible sous la carte soulevée : sans elle, la carte tremble quand la souris
+     est posée tout en bas (la carte monte, quitte la souris, redescend…) */
+  .brewery-card:hover::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 18px;
+  }
 }
 
 .brewery-card__top {
@@ -163,40 +258,83 @@ const formattedDistance = computed(() =>
   stroke-linejoin: round;
 }
 
+/* Cadre 16:9 : la hauteur est réservée avant le chargement de la photo, la page ne saute pas */
 .brewery-card__visual {
-  display: grid;
-  place-items: center;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
+  position: relative;
+  overflow: hidden;
 }
 
-.brewery-card__visual svg {
-  width: 56px;
-  height: 56px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.8;
+/* La photo est servie comme un verre : la bière monte devant, puis s'éclaircit */
+.brewery-card__visual::after {
+  --mousse-h: 46px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--mousse) 0 0 / auto var(--mousse-h) repeat-x,
+    var(--bulles) 0 0 / 150px,
+    linear-gradient(#f3b02a, #c9780f) 0 calc(var(--mousse-h) * 0.6) / 100% 100% no-repeat;
+  opacity: 0;
 }
 
+[data-servi=''] .brewery-card__visual::after {
+  animation: photo-biere 1.3s calc(var(--retard) + 250ms) both;
+}
+
+[data-servi=''] .brewery-card__photo {
+  animation: photo-visible 1.3s calc(var(--retard) + 250ms) backwards;
+}
+
+@keyframes photo-biere {
+  from {
+    opacity: 1;
+    translate: 0 105%;
+    animation-timing-function: var(--verse);
+  }
+  60%,
+  70% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes photo-visible {
+  from,
+  60% {
+    opacity: 0;
+  }
+  61% {
+    opacity: 1;
+  }
+}
+
+.brewery-card__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 700ms var(--verse);
+}
+
+/* Fond de repli : visible pendant le chargement ou si la photo ne se charge pas */
 .brewery-card__visual--amber {
   background: linear-gradient(135deg, #fdf1e4, #f6d3ad);
-  color: #9a4a12;
 }
 .brewery-card__visual--blue {
   background: linear-gradient(135deg, #eef4fd, #c9dbf7);
-  color: #1e3a8a;
 }
 .brewery-card__visual--indigo {
   background: linear-gradient(135deg, #f0f1fd, #cdd2f5);
-  color: #312e81;
 }
 .brewery-card__visual--grey,
 .brewery-card__visual--neutral {
   background: linear-gradient(135deg, #f4f6f9, #dde3eb);
-  color: #475569;
 }
 
 .brewery-card__body {
@@ -241,9 +379,10 @@ const formattedDistance = computed(() =>
 .brewery-card__cta {
   align-self: flex-start;
   margin-top: 4px;
-  padding: 8px 20px;
+  padding: 6px 18px;
   border-radius: 4px;
   background: var(--card-ink);
+  border: 2px solid var(--card-ink);
   color: #ffffff;
   font-family: var(--card-mono);
   font-size: 0.8125rem;
@@ -251,23 +390,5 @@ const formattedDistance = computed(() =>
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 0.15s ease;
-}
-
-.brewery-card__cta:hover {
-  background: #1e2a44;
-}
-
-.brewery-card__cta:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brewery-card,
-  .brewery-card:hover {
-    transform: none;
-    transition: none;
-  }
 }
 </style>

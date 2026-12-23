@@ -29,6 +29,16 @@ export async function searchBreweries(query, params = {}) {
  * @returns {Promise<Object>} La brasserie
  */
 export async function getBreweryById(id) {
-  const response = await api.get(`/${id}`)
+  const response = await api.get(`/${encodeURIComponent(id)}`)
+  return response.data
+}
+
+/**
+ * Récupère les métadonnées du catalogue (notamment `total`) selon les filtres actifs.
+ * @param {Object} [params={}] - Paramètres de filtrage (by_type, by_country, by_city, etc.)
+ * @returns {Promise<{ total: number }>} Métadonnées renvoyées par GET /breweries/meta
+ */
+export async function getBreweryMeta(params = {}) {
+  const response = await api.get('/meta', { params })
   return response.data
 }

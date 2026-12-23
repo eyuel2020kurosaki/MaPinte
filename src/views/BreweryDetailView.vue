@@ -17,23 +17,41 @@ const error = ref(null)
 // false si la brasserie n'existe pas (inutile de réessayer)
 const canRetry = ref(true)
 
+// Numéro de la dernière requête : ignore les réponses arrivées dans le désordre
+let lastRequestId = 0
+
 // Charge la brasserie correspondant à route.params.id
 async function loadBrewery() {
+  const id = route.params.id
+  if (!id) return
+
+  const requestId = ++lastRequestId
   isLoading.value = true
   error.value = null
   canRetry.value = true
   brewery.value = null
   try {
-    brewery.value = await getBreweryById(route.params.id)
-    document.title = `${brewery.value.name} · MaPinte`
+    const data = await getBreweryById(id)
+    if (requestId !== lastRequestId) return
+    if (!data || !data.id) {
+      canRetry.value = false
+      error.value = 'Cette brasserie est introuvable.'
+      document.title = 'Brasserie introuvable · MaPinte'
+      return
+    }
+    brewery.value = data
+    document.title = `${data.name} · MaPinte`
   } catch (err) {
-    canRetry.value = err.response?.status !== 404
-    error.value =
-      err.response?.status === 404
-        ? 'Cette brasserie est introuvable.'
-        : 'Impossible de charger la brasserie. Vérifiez votre connexion.'
+    if (requestId !== lastRequestId) return
+    const status = err.response?.status
+    const isNotFound = status === 404 || status === 400
+    canRetry.value = !isNotFound
+    error.value = isNotFound
+      ? 'Cette brasserie est introuvable.'
+      : 'Impossible de charger la brasserie. Vérifiez votre connexion.'
+    document.title = isNotFound ? 'Brasserie introuvable · MaPinte' : 'Erreur · MaPinte'
   } finally {
-    isLoading.value = false
+    if (requestId === lastRequestId) isLoading.value = false
   }
 }
 
@@ -66,7 +84,7 @@ const websiteLabel = computed(() =>
 
 <template>
   <main class="detail">
-    <RouterLink to="/" class="detail__back">← Retour au catalogue</RouterLink>
+    <RouterLink to="/" class="detail__back bouton-biere">← Retour au catalogue</RouterLink>
 
     <Loader v-if="isLoading" message="Chargement de la brasserie…" />
     <ErrorBanner v-else-if="error" :message="error" :retryable="canRetry" @retry="loadBrewery" />
@@ -89,7 +107,9 @@ const websiteLabel = computed(() =>
           <div class="detail__row">
             <dt>Téléphone</dt>
             <dd>
-              <a v-if="brewery.phone" :href="`tel:${brewery.phone}`">{{ brewery.phone }}</a>
+              <a v-if="brewery.phone" class="bouton-biere" :href="`tel:${brewery.phone}`">{{
+                brewery.phone
+              }}</a>
               <span v-else class="detail__empty">Non renseigné</span>
             </dd>
           </div>
@@ -98,6 +118,7 @@ const websiteLabel = computed(() =>
             <dd>
               <a
                 v-if="brewery.website_url"
+                class="bouton-biere"
                 :href="brewery.website_url"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -119,7 +140,12 @@ const websiteLabel = computed(() =>
         <p>
           {{ brewery.city }}<template v-if="brewery.country">, {{ brewery.country }}</template>
         </p>
-        <a :href="mapsUrl" target="_blank" rel="noopener noreferrer" class="detail__map-btn">
+        <a
+          :href="mapsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="detail__map-btn bouton-biere"
+        >
           Voir sur Google Maps
         </a>
       </aside>
@@ -128,23 +154,25 @@ const websiteLabel = computed(() =>
 </template>
 
 <style scoped>
+/* Même largeur et mêmes marges que les autres pages (US-4.1) */
 .detail {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 60px 16px 32px;
 }
 
+/* Même bouton de retour que les pages À propos et 404 (US-4.1) */
 .detail__back {
   display: inline-block;
   margin-bottom: 24px;
-  color: #0f172a;
-  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #0b1527;
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-}
-
-.detail__back:hover {
-  text-decoration: underline;
 }
 
 /* Desktop : deux colonnes (informations à gauche, carte à droite) */
@@ -152,13 +180,14 @@ const websiteLabel = computed(() =>
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 24px;
+  animation: servir 750ms ease-out;
 }
 
 .detail__info,
 .detail__map {
   padding: 24px;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #ffffff;
 }
 
@@ -171,10 +200,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__name {
-  margin: 12px 0 20px;
-  font-size: 28px;
-  line-height: 1.2;
-  color: #0f172a;
+  margin: 12px 0 24px;
 }
 
 .detail__list {
@@ -190,7 +216,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__row dt {
-  color: #64748b;
+  color: #475569;
   font-size: 14px;
 }
 
@@ -206,7 +232,7 @@ const websiteLabel = computed(() =>
 }
 
 .detail__empty {
-  color: #64748b;
+  color: #475569;
   font-style: italic;
 }
 
@@ -245,19 +271,8 @@ const websiteLabel = computed(() =>
   text-decoration: none;
 }
 
-.detail__map-btn:hover {
-  background: #1e293b;
-}
-
-.detail__back:focus-visible,
-.detail__row a:focus-visible,
-.detail__map-btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 /* Mobile : colonnes empilées */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .detail__card {
     grid-template-columns: 1fr;
   }

@@ -1,5 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -- nom imposé par le planning (Pagination.vue) -->
 <script setup>
+import { animationsActives } from '@/composables/useAnimations.js'
+
 const props = defineProps({
   /** Numéro de la page affichée (commence à 1) */
   currentPage: {
@@ -19,7 +21,8 @@ function goTo(page) {
   if (page < 1 || page === props.currentPage) return
   emit('change-page', page)
   // Remonte en haut de page pour afficher le début des nouveaux résultats
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  // (d'un coup si les animations sont coupées)
+  window.scrollTo({ top: 0, behavior: animationsActives.value ? 'smooth' : 'auto' })
 }
 </script>
 
@@ -27,7 +30,7 @@ function goTo(page) {
   <nav class="pagination" aria-label="Pagination">
     <button
       type="button"
-      class="pagination__btn"
+      class="pagination__btn bouton-biere"
       :disabled="currentPage <= 1"
       @click="goTo(currentPage - 1)"
     >
@@ -38,7 +41,7 @@ function goTo(page) {
 
     <button
       type="button"
-      class="pagination__btn"
+      class="pagination__btn bouton-biere"
       :disabled="!hasNextPage"
       @click="goTo(currentPage + 1)"
     >
@@ -59,7 +62,7 @@ function goTo(page) {
 .pagination__btn {
   padding: 6px 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #f1f5f9;
   color: #0f172a;
   font: inherit;
@@ -70,23 +73,14 @@ function goTo(page) {
   cursor: pointer;
 }
 
-.pagination__btn:hover:not(:disabled) {
-  background: #e2e8f0;
-}
-
 .pagination__btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.pagination__btn:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 .pagination__current {
   padding: 6px 12px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #0f172a;
   color: #ffffff;
   font-size: 12px;

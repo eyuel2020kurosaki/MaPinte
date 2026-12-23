@@ -20,7 +20,12 @@ defineEmits(['retry'])
       <span aria-hidden="true">⚠️</span>
       {{ message }}
     </p>
-    <button v-if="retryable" type="button" class="error-banner__retry" @click="$emit('retry')">
+    <button
+      v-if="retryable"
+      type="button"
+      class="error-banner__retry bouton-biere"
+      @click="$emit('retry')"
+    >
       Réessayer
     </button>
   </div>
@@ -47,20 +52,11 @@ defineEmits(['retry'])
 .error-banner__retry {
   padding: 8px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #842029;
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.error-banner__retry:hover {
-  background: #6a1a21;
-}
-
-.error-banner__retry:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 </style>

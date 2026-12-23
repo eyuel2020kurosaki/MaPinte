@@ -82,7 +82,7 @@ async function locateMe() {
     <!-- Bouton « Filtres » : visible seulement sur mobile (US-3.3) -->
     <button
       type="button"
-      class="filter-panel__button filter-panel__toggle"
+      class="filter-panel__button bouton-biere filter-panel__toggle"
       :aria-expanded="filtresOuverts"
       aria-controls="filter-panel-controls"
       @click="basculerFiltres"
@@ -98,7 +98,7 @@ async function locateMe() {
       role="group"
       aria-label="Filtres"
     >
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Type :</span>
         <select v-model="type" class="filter-panel__select">
           <option value="">Tous</option>
@@ -108,7 +108,7 @@ async function locateMe() {
         </select>
       </label>
 
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Pays :</span>
         <select v-model="country" class="filter-panel__select">
           <option value="">Tous</option>
@@ -118,7 +118,7 @@ async function locateMe() {
         </select>
       </label>
 
-      <label class="filter-panel__field">
+      <label class="filter-panel__field bouton-biere">
         <span class="filter-panel__label">Ville :</span>
         <select v-model="city" class="filter-panel__select">
           <option value="">Toutes</option>
@@ -130,7 +130,7 @@ async function locateMe() {
 
       <button
         type="button"
-        class="filter-panel__button filter-panel__button--primary"
+        class="filter-panel__button bouton-biere filter-panel__button--primary"
         :disabled="isLocating"
         @click="locateMe"
       >
@@ -142,9 +142,10 @@ async function locateMe() {
         {{ isLocating ? 'Localisation…' : 'Ma position actuelle' }}
       </button>
 
-      <button type="button" class="filter-panel__button" @click="store.resetFilters()">
+      <button type="button" class="filter-panel__button bouton-biere" @click="store.resetFilters()">
         Réinitialiser
       </button>
+      <span class="filter-panel__ecume mousse mousse--pendue" aria-hidden="true"></span>
     </div>
 
     <p v-if="geoError" class="filter-panel__error" role="status">{{ geoError }}</p>
@@ -167,7 +168,7 @@ async function locateMe() {
   height: 44px;
   padding: 0 32px 0 12px;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #f1f5f9;
   color: #0b1527;
   font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -183,14 +184,14 @@ async function locateMe() {
   top: 50%;
   width: 6px;
   height: 6px;
-  border-right: 1.5px solid #64748b;
-  border-bottom: 1.5px solid #64748b;
+  border-right: 1.5px solid #475569;
+  border-bottom: 1.5px solid #475569;
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
 
 .filter-panel__field:focus-within {
-  outline: 3px solid #b8860b;
+  outline: 2px solid #0b1527;
   outline-offset: 2px;
 }
 
@@ -198,7 +199,6 @@ async function locateMe() {
   margin-right: 6px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #64748b;
 }
 
 .filter-panel__select {
@@ -223,7 +223,7 @@ async function locateMe() {
   height: 44px;
   padding: 0 16px;
   border: 1px solid #0b1527;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #ffffff;
   color: #0b1527;
   font: inherit;
@@ -234,27 +234,14 @@ async function locateMe() {
   cursor: pointer;
 }
 
-.filter-panel__button:hover {
-  background: #f1f5f9;
-}
-
 .filter-panel__button--primary {
   background: #0b1527;
   color: #ffffff;
 }
 
-.filter-panel__button--primary:hover {
-  background: #1e2a44;
-}
-
 .filter-panel__button:disabled {
   opacity: 0.7;
   cursor: progress;
-}
-
-.filter-panel__button:focus-visible {
-  outline: 3px solid #b8860b;
-  outline-offset: 2px;
 }
 
 .filter-panel__button svg {
@@ -268,13 +255,18 @@ async function locateMe() {
 
 /* Message discret si la géolocalisation est refusée ou indisponible */
 .filter-panel__error {
+  width: fit-content;
   margin: 8px 0 0;
-  color: #64748b;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff5dc; /* fond clair : lisible sur la bière */
+  color: var(--encre);
   font-size: 0.875rem;
 }
 
 /* Bouton « Filtres » : caché sur grand écran (US-3.3) */
-.filter-panel__toggle {
+.filter-panel__toggle,
+.filter-panel__ecume {
   display: none;
 }
 
@@ -285,19 +277,37 @@ async function locateMe() {
     display: flex;
     justify-content: center;
     width: 100%;
+    padding: 0 8px;
+    letter-spacing: 0;
   }
 
-  /* Filtres cachés par défaut, puis empilés en colonne */
+  /* Fermés : cachés à la vue et au clavier. Ils s'ouvrent sous la barre
+     d'outils (position: relative dans HomeView.vue), par-dessus la liste, qui ne bouge pas. */
   .filter-panel__controls {
-    display: none;
+    visibility: hidden;
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    z-index: 2;
     flex-direction: column;
     align-items: stretch;
-    margin-top: 8px;
+    padding: 20px 12px 16px;
+    background: #fff5dc;
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path 380ms cubic-bezier(0.6, 0, 0.8, 0.4),
+      visibility 0s 380ms;
   }
 
-  /* Filtres ouverts : on les affiche */
+  /* Ouverts : ils coulent de sous la barre d'outils, avec un bord de mousse */
   .filter-panel__controls--ouvert {
-    display: flex;
+    visibility: visible;
+    clip-path: inset(0 0 -40px);
+    transition: clip-path 600ms var(--verse);
+  }
+
+  .filter-panel__ecume {
+    --mousse-h: 36px;
+    display: block;
   }
 
   /* Chaque filtre et bouton prend toute la largeur */

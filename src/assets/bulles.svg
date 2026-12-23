@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+<defs>
+<radialGradient id="g" cx=".5" cy=".42" r=".5"><stop offset=".45" stop-color="#ffe9a8" stop-opacity=".1"/><stop offset=".85" stop-color="#ffedb8" stop-opacity=".45"/><stop offset="1" stop-color="#fff8e0" stop-opacity=".95"/></radialGradient>
+<g id="b"><circle r="1" fill="url(#g)"/><ellipse cx="-.36" cy="-.42" rx=".26" ry=".16" fill="#fff" transform="rotate(-40 -.36 -.42)"/></g>
+</defs>
+<use href="#b" transform="translate(40 40)scale(5)"/>
+<use href="#b" transform="translate(44 118)scale(4)"/>
+<use href="#b" transform="translate(37 190)scale(3)"/>
+<use href="#b" transform="translate(112 84)scale(9)"/>
+<use href="#b" transform="translate(150 236)scale(6)"/>
+<use href="#b" transform="translate(146 292)scale(3.5)"/>
+<use href="#b" transform="translate(205 52)scale(4)"/>
+<use href="#b" transform="translate(208 150)scale(7)"/>
+<use href="#b" transform="translate(262 206)scale(11)"/>
+<use href="#b" transform="translate(286 96)scale(3.5)"/>
+<use href="#b" transform="translate(290 30)scale(5)"/>
+<use href="#b" transform="translate(84 270)scale(7)"/>
+<use href="#b" transform="translate(240 292)scale(3)"/>
+</svg>
